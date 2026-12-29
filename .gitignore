@@ -1,0 +1,6 @@
+reference/
+.env*
+node_modules/
+*.db
+*.sqlite*
+dist/
