@@ -150,6 +150,29 @@ test.describe("Study Planner S4 PWA — 18 Mandatory E2E Scenarios", () => {
     await expect(page.locator("#notif-matrix-body")).toContainText("Android Chrome");
     await expect(page.locator("#notif-matrix-body")).toContainText("iOS Safari");
 
+    // Verify Settings layout: 2-column sticky sidebar on desktop (>960px), clean 1-column stack on mobile (<=960px)
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const settingsBoxes = await page.evaluate(() => {
+      const formRect = document.querySelector("#settings-form")?.getBoundingClientRect();
+      const historyRect = document.querySelector(".settings-history-card")?.getBoundingClientRect();
+      const layout = document.querySelector(".settings-layout");
+      return {
+        viewportWidth: window.innerWidth,
+        directChildren: layout ? layout.children.length : 0,
+        formTop: formRect?.top ?? -1,
+        historyTop: historyRect?.top ?? -1,
+        historyLeft: historyRect?.left ?? -1,
+        formRight: formRect?.right ?? -1,
+      };
+    });
+    expect(settingsBoxes.directChildren).toBe(2);
+    if (settingsBoxes.viewportWidth > 960) {
+      expect(Math.abs(settingsBoxes.historyTop - settingsBoxes.formTop)).toBeLessThanOrEqual(4);
+      expect(settingsBoxes.historyLeft).toBeGreaterThanOrEqual(settingsBoxes.formRight - 2);
+    } else {
+      expect(settingsBoxes.historyTop).toBeGreaterThan(settingsBoxes.formTop);
+    }
+
     // 10. Restore backup (wipe then restore and verify records survive)
     await page.evaluate(async (raw) => {
       await window.__SP_LOCAL_API__.request("/api/backup/wipe", { method: "POST" });

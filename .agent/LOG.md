@@ -110,3 +110,34 @@
   - Додано `seedDemoGrades` (10 реалістичних оцінок `/20` з `is_demo: true` по `Électronique`, `Chimie`, `Mathématiques`, `Physique`, `Python` на різних датах для графіка динаміки та зваженого середнього).
   - Функцію `seedDemoWeek` залишено без змін для 100% паритету з `reference/app/services/seed_demo.py`.
   - У `POST /api/demo/seed` підключено `seedDemoGrades` (за замовчуванням), а `clearDemoData` тепер прибирає лише оцінки з `is_demo: true`, зберігаючи реальні оцінки студента.
+
+
+## 2026-12-29 · AntiGravity · Публикация в GitHub и деплой на Cloudflare Pages (`DEPLOYED_LIVE`)
+- **Файли:** `.agent/HANDOFF.md`, `.agent/LOG.md` (код `pwa/` не менялся, коммит `ca3e274`; `.agent/` не пушился повторно, чтобы не запускать лишнюю пересборку).
+- **Рішення:**
+  - По прямому разрешению владельца выполнен push ветки `main` в отдельный репозиторий `https://github.com/Alex-Sticker/Study-Planner-pwa.git` (без `reference/` и без секретов).
+  - При попытке создать Pages-проект через MCP API получен код `8000011` (на новом аккаунте не было установлено GitHub App). Через встроенный браузер владелец авторизовал Cloudflare и установил **Cloudflare Workers and Pages** только для `Alex-Sticker/Study-Planner-pwa`.
+  - Создан бесплатный проект Cloudflare Pages `study-planner-pwa` (`main`, root `pwa`, `npm run build`, `dist`, `NODE_VERSION=22` plain text, 0 секретов).
+- **Перевірки та результати:**
+  - Cloudflare API (`GET /accounts/.../pages/projects/study-planner-pwa` и `/deployments`): deployment `552c1f3f-855f-4d87-98dd-fea35da672af`, commit `ca3e27467fea046dea19bb3f414e4ced5d868a73`, стадия `deploy` → `success`.
+  - Живой URL `https://study-planner-pwa-018.pages.dev/`: `200 OK`, HTML содержит `Study Planner`, 0 ссылок на Telegram SDK; подтверждены заголовки `Content-Security-Policy`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, `Permissions-Policy`.
+  - `/manifest.webmanifest`: `200 OK`, `application/manifest+json; charset=utf-8`, `name: "Study Planner S4"`, `display: "standalone"`, 4 иконки (192/512/maskable).
+  - `/sw.js`: `200 OK`, `Cache-Control: no-cache, no-store, must-revalidate`, `Service-Worker-Allowed: /`.
+- **Проблеми:**
+  - Первый probe сразу после завершения сборки (через 14 с) вернул `522` из-за первичного прогрева edge; повторная проверка через ~30 с вернула `200 OK` на всех маршрутах.
+  - В `pwa/` обнаружены ссылки на `vader` / `Galactic Empire` / `Dark Alliance` (отмечено для владельца как опциональная замена на нейтральные темы).
+- **Наступний крок (свободно):** протестировать `https://study-planner-pwa-018.pages.dev/` на реальных iPhone/Android/ПК; при желании заменить защищённые названия персонажей на нейтральные университетские.
+
+
+## 2026-12-29 · AntiGravity · Фикс вёрстки Settings («Резервная копия и история» съезжала вниз) + деплой
+- **Файли:** `pwa/index.html`, `pwa/tests/e2e/pwa-scenarios.spec.js`, `.agent/HANDOFF.md`, `.agent/LOG.md`.
+- **Рішення:**
+  - Причина: в `.settings-layout` (2-колоночный CSS Grid `1.55fr / 0.85fr`) было 4 прямых потомка вместо 2 (`#settings-form`, две новые PWA-карточки и `.settings-history-card`), из-за чего «Резервная копия и история» уходила во 2-ю строку под высокой формой.
+  - Обернул `#settings-form` и две карточки («Расписание для группы», «Уведомления и календарь») в единую левую колонку `<div class="settings-sections settings-main-col">`, оставив `.settings-history-card` 2-м прямым элементом (sticky справа на `>960px`, аккуратная 1 колонка на `<=960px`).
+  - Добавлена проверка геометрии в Playwright E2E (`pwa-scenarios.spec.js`).
+- **Перевірки та результати:**
+  - `npm.cmd test`: 6/6 files, 39/39 passed (15.32s).
+  - `npm.cmd run build`: exit 0 (3.89s).
+  - `npm.cmd run test:e2e`: 4/4 passed (23.3s, Desktop `1280×800` и Mobile `390×844`).
+- **Проблеми:** первый прогон E2E упал на мобильной проверке (десктопное условие `|historyTop - formTop| <= 4` применилось к `390×844`, где сетка специально 1-колоночная) и разовой гонке клика по `#tab-settings`; после добавления ветки `viewportWidth > 960` повторный прогон прошёл 4/4 чисто.
+- **Наступний крок (свободно):** проверить обновлённый `https://study-planner-pwa-018.pages.dev/` (после завершения автопересборки Cloudflare Pages).
