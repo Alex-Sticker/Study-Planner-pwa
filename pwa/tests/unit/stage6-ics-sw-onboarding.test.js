@@ -107,4 +107,25 @@ describe("Stage 6: ICS Export, Notification Matrix, Onboarding & i18n Parity", (
     expect(Object.keys(I18N_EN)).toContain("notifMatrixTitle");
     expect(Object.keys(I18N_EN)).toContain("openOnboardingBtn");
   });
+
+  it("seeds 10 synthetic demo grades via /api/demo/seed and clears only demo grades", async () => {
+    const api = createLocalApi(db);
+    await api.request("/api/grades", {
+      method: "POST",
+      json: { subject_name: "Personal Subject", exam_title: "Oral", score: 18, weight: 1 },
+    });
+    const seedRes = await api.request("/api/demo/seed", { method: "POST", json: {} });
+    expect(seedRes.grades_created).toBe(10);
+
+    const prog = await api.request("/api/grades");
+    expect(prog.summary.total_grades).toBe(11);
+    expect(prog.subjects.length).toBeGreaterThanOrEqual(5);
+
+    // Clearing demo removes only the 10 demo grades, keeping the user's real grade intact
+    const cleared = await api.request("/api/demo/clear", { method: "POST" });
+    expect(cleared.cleared_grades).toBe(10);
+    const afterClear = await api.request("/api/grades");
+    expect(afterClear.summary.total_grades).toBe(1);
+    expect(afterClear.subjects[0].subject_name).toBe("Personal Subject");
+  });
 });

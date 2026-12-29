@@ -102,3 +102,11 @@
 - **Проблеми:**
   - Немає блокуючих. Емуляція Playwright `390×844` не замінює тестування на фізичному iPhone / Android — внесено в `TEST_REPORT.md` та передано власнику.
 - **Фінальний статус:** `READY_FOR_OWNER_TESTING` (публікація та `git push` не виконувались без дозволу власника).
+
+
+## 2026-12-29 · AntiGravity · Поліпшення демо-режиму (10 синтетичних оцінок для «Прогресу»)
+- **Файли:** `pwa/src/domain/seedDemo.js`, `pwa/src/localApi.js`, `pwa/tests/unit/stage6-ics-sw-onboarding.test.js`.
+- **Рішення:**
+  - Додано `seedDemoGrades` (10 реалістичних оцінок `/20` з `is_demo: true` по `Électronique`, `Chimie`, `Mathématiques`, `Physique`, `Python` на різних датах для графіка динаміки та зваженого середнього).
+  - Функцію `seedDemoWeek` залишено без змін для 100% паритету з `reference/app/services/seed_demo.py`.
+  - У `POST /api/demo/seed` підключено `seedDemoGrades` (за замовчуванням), а `clearDemoData` тепер прибирає лише оцінки з `is_demo: true`, зберігаючи реальні оцінки студента.

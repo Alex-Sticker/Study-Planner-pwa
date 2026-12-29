@@ -54,8 +54,65 @@ export async function clearDemoData(db = defaultDb, semesterId = null) {
   for (const ex of exams) if (ex.is_demo) await db.exams.delete(ex.id);
   const mats = await db.materials.where("semester_id").equals(sid).toArray();
   for (const m of mats) if (m.is_demo) await db.materials.delete(m.id);
+  const grades = await db.grades.where("semester_id").equals(sid).toArray();
+  let clearedGrades = 0;
+  for (const g of grades) {
+    if (g.is_demo) {
+      await db.grades.delete(g.id);
+      clearedGrades += 1;
+    }
+  }
   for (const ev of demoEvs) await db.calendar_events.delete(ev.id);
-  return { cleared_events: demoEvs.length };
+  return { cleared_events: demoEvs.length, cleared_grades: clearedGrades };
+}
+
+export async function seedDemoGrades(db = defaultDb, referenceMonday = null, semesterId = null) {
+  const settings = await getSettings(db);
+  const tz = settings.timezone;
+  const sid = await resolveSemesterId(db, semesterId);
+  const [monday] = weekBounds(referenceMonday == null ? nowDate(tz) : parseDate(referenceMonday, tz));
+
+  const existingDemo = (await db.grades.where("semester_id").equals(sid).toArray()).some((g) => Boolean(g.is_demo));
+  if (existingDemo) return { already_seeded: true, grades_created: 0 };
+
+  const sElec = await ensureSubject(db, sid, "Électronique", "UE Électronique", true, false, 4, ["Quadripôles", "Filtres RC"]);
+  const sChem = await ensureSubject(db, sid, "Chimie", "UE Chimie", true, false, 3, ["Cinétique"]);
+  const sMath = await ensureSubject(db, sid, "Mathématiques", "UE Mathématiques", true, false, 4, ["Séries de Fourier"]);
+  const sPhys = await ensureSubject(db, sid, "Physique", "UE Physique", true, false, 4, []);
+  const sPy = await ensureSubject(db, sid, "Python", "UE Info (демо)", true, true, 2, []);
+
+  const d = (offset) => addDays(monday, offset);
+  const nowS = nowIso(tz);
+  const demoGrades = [
+    [sElec, "Électronique", "CC1", 11.5, 1.0, d(-21)],
+    [sElec, "Électronique", "TP", 14.5, 1.0, d(-10)],
+    [sElec, "Électronique", "Partiel", 13.25, 2.0, d(-3)],
+    [sChem, "Chimie", "CC1", 9.5, 1.0, d(-19)],
+    [sChem, "Chimie", "CC2", 14.0, 1.5, d(-6)],
+    [sMath, "Mathématiques", "CC1", 12.5, 1.0, d(-18)],
+    [sMath, "Mathématiques", "Partiel", 15.5, 2.0, d(-4)],
+    [sPhys, "Physique", "TP", 16.0, 1.0, d(-12)],
+    [sPhys, "Physique", "CC2", 15.25, 1.5, d(-2)],
+    [sPy, "Python", "TP", 17.5, 1.0, d(-5)],
+  ];
+
+  for (const [subjId, subjName, examTitle, score, weight, gradedAt] of demoGrades) {
+    await db.grades.add({
+      semester_id: sid,
+      subject_id: subjId,
+      subject_name: subjName,
+      exam_title: examTitle,
+      score,
+      max_score: 20,
+      weight,
+      graded_at: gradedAt,
+      notes: "Демо-оценка",
+      is_demo: true,
+      created_at: nowS,
+      updated_at: nowS,
+    });
+  }
+  return { already_seeded: false, grades_created: demoGrades.length };
 }
 
 export async function seedDemoWeek(db = defaultDb, referenceMonday = null, semesterId = null) {

@@ -49,7 +49,7 @@ import {
 } from "./domain/materialsVault.js";
 import { readBlobBytes } from "./domain/pdfExtractor.js";
 import { ensureDailyMotivationReminder, getDailyQuote } from "./domain/motivation.js";
-import { clearDemoData, seedDemoWeek } from "./domain/seedDemo.js";
+import { clearDemoData, seedDemoGrades, seedDemoWeek } from "./domain/seedDemo.js";
 import {
   completeSemester,
   createSemester,
@@ -1265,7 +1265,14 @@ export function createLocalApi(targetDb = defaultDb, options = {}) {
 
     // Demo
     if (pathname === "/api/demo/seed" && method === "POST") {
-      return await runSafeWrite(async () => seedDemoWeek(targetDb, body?.reference_monday || null, sid));
+      return await runSafeWrite(async () => {
+        const res = await seedDemoWeek(targetDb, body?.reference_monday || null, sid);
+        if (body?.include_grades !== false) {
+          const gr = await seedDemoGrades(targetDb, body?.reference_monday || null, sid);
+          return { ...res, grades_created: gr.grades_created };
+        }
+        return res;
+      });
     }
     if (pathname === "/api/demo/clear" && method === "POST") {
       return await clearDemoData(targetDb, sid);
