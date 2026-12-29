@@ -141,3 +141,12 @@
   - `npm.cmd run test:e2e`: 4/4 passed (23.3s, Desktop `1280×800` и Mobile `390×844`).
 - **Проблеми:** первый прогон E2E упал на мобильной проверке (десктопное условие `|historyTop - formTop| <= 4` применилось к `390×844`, где сетка специально 1-колоночная) и разовой гонке клика по `#tab-settings`; после добавления ветки `viewportWidth > 960` повторный прогон прошёл 4/4 чисто.
 - **Наступний крок (свободно):** проверить обновлённый `https://study-planner-pwa-018.pages.dev/` (после завершения автопересборки Cloudflare Pages).
+
+
+## 2026-12-29 · AntiGravity · Подключение Cloudflare Web Analytics (без cookies)
+- **Файли:** `pwa/public/_headers`, `.agent/LOG.md`.
+- **Рішення:**
+  - Создан сайт Cloudflare Web Analytics (`auto_install: false`) для `study-planner-pwa-018.pages.dev` и привязан к `build_config` проекта Pages `study-planner-pwa` (`web_analytics_tag`/`web_analytics_token` — в Git и журнал токены не записываются).
+  - В `pwa/public/_headers` расширен CSP для официального beacon Cloudflare: `https://static.cloudflareinsights.com` в `script-src` и `https://cloudflareinsights.com` в `connect-src`.
+- **Перевірки та результати:** выполняется пуш в `main` и автодеплой Cloudflare Pages для автоинжекта beacon.
+- **Наступний крок (свободно):** проверить live HTML и CSP на `https://study-planner-pwa-018.pages.dev/`.
