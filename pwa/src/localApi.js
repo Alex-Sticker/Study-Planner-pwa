@@ -66,6 +66,7 @@ import {
   restoreBackupData,
   validateAndPreviewBackup,
 } from "./importExport/backup.js";
+import { exportCalendarToIcs, PLATFORM_NOTIFICATION_MATRIX } from "./importExport/icsExport.js";
 import {
   getAiBudgetStatus,
   getAiConsent,
@@ -909,7 +910,23 @@ export function createLocalApi(targetDb = defaultDb, options = {}) {
       });
     }
 
-    // Shareable group schedule export / multi-format import (JSON / ICS / CSV / PDF)
+    // Shareable group schedule export / multi-format import (JSON / ICS / CSV / PDF) + .ics calendar export
+    if (pathname === "/api/schedule/export-ics" && method === "GET") {
+      try {
+        return await exportCalendarToIcs(targetDb, {
+          semesterId: sid,
+          includeClasses: qp.get("classes") !== "false",
+          includeStudyBlocks: qp.get("study") !== "false",
+          includeExams: qp.get("exams") !== "false",
+          includeDeadlines: qp.get("deadlines") !== "false",
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/notifications/capabilities" && method === "GET") {
+      return { platforms: PLATFORM_NOTIFICATION_MATRIX };
+    }
     if (pathname === "/api/schedule/export" && method === "GET") {
       return await exportShareableSchedule(targetDb, {
         semesterId: sid,

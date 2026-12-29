@@ -9,13 +9,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "dexie": "^4.0.10",
     "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "fake-indexeddb": "^6.0.0",
     "jsdom": "^25.0.1",
     "vite": "^6.0.7",

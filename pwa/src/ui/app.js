@@ -337,6 +337,23 @@ export function bootApp() {
       proposalExtraConfirm: (total, cancels, conflicts) => `Подтвердить применение ${total} изм.? (Отмен: ${cancels}, конфликтов: ${conflicts}). После этого доступен откат.`,
       proposalUndoBtn: "Отменить",
       proposalUndoneToast: "Изменения предложения отменены",
+      icsExportBtn: "Экспорт календаря (.ics)",
+      icsExportedToast: (n, name) => `Экспортировано событий с напоминаниями: ${n} → ${name}`,
+      notifMatrixTitle: "Уведомления и календарь (по платформам)",
+      notifMatrixDesc: "Без сервера фоновые push при закрытом приложении не гарантированы. Надёжная бесплатная альтернатива — односторонний экспорт .ics с VALARM для Android, Apple и Google Calendar.",
+      notifColPlatform: "Платформа",
+      notifColOpen: "Открытая PWA",
+      notifColClosed: "Закрытая PWA",
+      notifColIcs: ".ics + VALARM",
+      notifValYes: "Да",
+      notifValLimited: "Ограничено",
+      notifValNo: "Нет",
+      notifValNoServer: "Нужен сервер",
+      openOnboardingBtn: "Мастер настройки",
+      mascotsToggleTitle: "Анимированные маскоты",
+      mascotsToggleHint: "Выключено по умолчанию для строгого интерфейса. Включите, чтобы показать персонажей и сцены в шапке.",
+      mascotsOn: "Вкл",
+      mascotsOff: "Выкл",
       clearHistoryBtn: "Очистить историю",
       clearHistoryTitle: "Очистить историю изменений",
       clearHistoryDesc: "Будет очищен только журнал истории изменений (кнопки отмены ↺). Расписание, задачи, оценки, экзамены, файлы и настройки останутся нетронутыми.",
@@ -683,6 +700,23 @@ export function bootApp() {
       proposalExtraConfirm: (total, cancels, conflicts) => `Підтвердити застосування ${total} змін? (Скасувань: ${cancels}, конфліктів: ${conflicts}). Після цього доступне скасування.`,
       proposalUndoBtn: "Скасувати",
       proposalUndoneToast: "Зміни пропозиції скасовано",
+      icsExportBtn: "Експорт календаря (.ics)",
+      icsExportedToast: (n, name) => `Експортовано подій із нагадуваннями: ${n} → ${name}`,
+      notifMatrixTitle: "Сповіщення та календар (за платформами)",
+      notifMatrixDesc: "Без сервера фонові push при закритому застосунку не гарантовані. Надійна безкоштовна альтернатива — односторонній експорт .ics з VALARM для Android, Apple і Google Calendar.",
+      notifColPlatform: "Платформа",
+      notifColOpen: "Відкрита PWA",
+      notifColClosed: "Закрита PWA",
+      notifColIcs: ".ics + VALARM",
+      notifValYes: "Так",
+      notifValLimited: "Обмежено",
+      notifValNo: "Ні",
+      notifValNoServer: "Потрібен сервер",
+      openOnboardingBtn: "Майстер налаштування",
+      mascotsToggleTitle: "Анімовані маскоти",
+      mascotsToggleHint: "Вимкнено за замовчуванням для стриманого інтерфейсу. Увімкніть, щоб показати персонажів і сцени в шапці.",
+      mascotsOn: "Увімк",
+      mascotsOff: "Вимк",
       clearHistoryBtn: "Очистити історію",
       clearHistoryTitle: "Очистити історію змін",
       clearHistoryDesc: "Буде очищено лише журнал історії змін (кнопки скасування ↺). Розклад, завдання, оцінки, іспити, файли та налаштування залишаться без змін.",
@@ -1029,6 +1063,23 @@ export function bootApp() {
       proposalExtraConfirm: (total, cancels, conflicts) => `Confirmer l'application de ${total} modification(s) ? (Annulations : ${cancels}, conflits : ${conflicts}). Annulation possible ensuite.`,
       proposalUndoBtn: "Annuler",
       proposalUndoneToast: "Modifications de la proposition annulées",
+      icsExportBtn: "Exporter le calendrier (.ics)",
+      icsExportedToast: (n, name) => `${n} événement(s) avec rappels exporté(s) → ${name}`,
+      notifMatrixTitle: "Notifications et calendrier (par plateforme)",
+      notifMatrixDesc: "Sans serveur, les notifications push en arrière-plan ne sont pas garanties. Utilisez l'export .ics unidirectionnel avec rappels VALARM pour Android, Apple et Google Calendar.",
+      notifColPlatform: "Plateforme",
+      notifColOpen: "App ouverte",
+      notifColClosed: "App fermée",
+      notifColIcs: ".ics + VALARM",
+      notifValYes: "Oui",
+      notifValLimited: "Limité",
+      notifValNo: "Non",
+      notifValNoServer: "Serveur requis",
+      openOnboardingBtn: "Assistant de configuration",
+      mascotsToggleTitle: "Mascottes animées",
+      mascotsToggleHint: "Désactivé par défaut pour une interface sobre. Activez pour afficher les personnages et scènes dans l'en-tête.",
+      mascotsOn: "Activé",
+      mascotsOff: "Désactivé",
       clearHistoryBtn: "Vider l'historique",
       clearHistoryTitle: "Vider l'historique des modifications",
       clearHistoryDesc: "Seul le journal de l'historique (boutons d'annulation ↺) sera vidé. Votre emploi du temps, tâches, notes, examens, PDF et paramètres resteront intacts.",
@@ -6499,6 +6550,26 @@ export function bootApp() {
 
   const clearHistBtn = document.getElementById("btn-clear-history");
     if (clearHistBtn) clearHistBtn.disabled = histItems.length === 0;
+    const notifBody = document.getElementById("notif-matrix-body");
+    if (notifBody) {
+      try {
+        const cap = await api("/api/notifications/capabilities");
+        const valMap = {
+          yes: tr("notifValYes"),
+          limited: tr("notifValLimited"),
+          no: tr("notifValNo"),
+          no_server: tr("notifValNoServer"),
+        };
+        notifBody.innerHTML = (cap.platforms || []).map((row) => `
+          <tr>
+            <td><b>${esc(row.platform)}</b></td>
+            <td>${esc(valMap[row.localOpenApp] || row.localOpenApp)}</td>
+            <td>${esc(valMap[row.closedAppPush] || row.closedAppPush)}</td>
+            <td>${esc(valMap[row.icsExport] || row.icsExport)}</td>
+          </tr>
+        `).join("");
+      } catch {}
+    }
     hl.innerHTML = histItems.length ? "" : `<div class="tiny muted">${tr("noHistory")}</div>`;
     histItems.forEach((h) => {
       const row = document.createElement("div");
@@ -11861,6 +11932,48 @@ const byId = id => document.getElementById(id);
     } catch (err) { showToast(err.message); }
     finally { e.target.value = ""; }
   });
+
+  const exportIcsBtn = document.getElementById("btn-export-ics");
+  if (exportIcsBtn) exportIcsBtn.addEventListener("click", async () => {
+    try {
+      const res = await api("/api/schedule/export-ics");
+      const blob = new Blob([res.content], { type: res.mime_type || "text/calendar;charset=utf-8" });
+      if (platform && typeof platform.downloadBlob === "function") {
+        platform.downloadBlob(blob, res.filename);
+      }
+      showToast(tr("icsExportedToast")(res.count, res.filename));
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+  const openObBtn = document.getElementById("btn-open-onboarding");
+  if (openObBtn) openObBtn.addEventListener("click", () => {
+    if (typeof window.__SP_OPEN_ONBOARDING__ === "function") window.__SP_OPEN_ONBOARDING__();
+  });
+  const mascotsChk = document.getElementById("toggle-mascots");
+  const mascotsLbl = document.getElementById("mascots-status-label");
+  function applyMascotsVisibility(enabled) {
+    const on = Boolean(enabled);
+    document.documentElement.dataset.mascots = on ? "on" : "off";
+    if (mascotsChk) mascotsChk.checked = on;
+    if (mascotsLbl) mascotsLbl.textContent = on ? tr("mascotsOn") : tr("mascotsOff");
+    if (!on) {
+      const menu = document.getElementById("pet-picker-menu");
+      if (menu) menu.classList.add("hidden");
+      if (typeof window.__spSyncPetRoam === "function") window.__spSyncPetRoam(false);
+    }
+  }
+  const initialMascotsOn = (() => {
+    try { return localStorage.getItem("sp_mascots_enabled") === "1"; } catch { return false; }
+  })();
+  applyMascotsVisibility(initialMascotsOn);
+  if (mascotsChk) {
+    mascotsChk.addEventListener("change", () => {
+      const on = Boolean(mascotsChk.checked);
+      try { localStorage.setItem("sp_mascots_enabled", on ? "1" : "0"); } catch {}
+      applyMascotsVisibility(on);
+    });
+  }
 
   const exportSchedBtn = document.getElementById("btn-export-schedule");
   if (exportSchedBtn) exportSchedBtn.addEventListener("click", () => {

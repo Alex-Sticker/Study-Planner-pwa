@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="dark" data-mascots="off">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1844,10 +1844,43 @@
             <p class="tiny muted" style="margin-bottom:10px" data-i18n="scheduleShareDesc">Создайте чистый JSON-файл только с парами и экзаменами (без личных задач, оценок и ключей) или импортируйте JSON / ICS / CSV / PDF с предпросмотром изменений.</p>
             <div class="btn-row" style="flex-wrap:wrap">
               <button type="button" class="btn btn-primary" id="btn-export-schedule" data-i18n="scheduleExportBtn">Экспорт расписания</button>
+              <button type="button" class="btn btn-ghost" id="btn-export-ics" data-i18n="icsExportBtn">Экспорт календаря (.ics)</button>
               <label class="btn btn-ghost file-btn">
                 <span data-i18n="scheduleImportBtn">Импорт (JSON / ICS / CSV / PDF)</span>
                 <input type="file" id="schedule-import-input" accept=".json,.ics,.csv,.pdf" hidden />
               </label>
+            </div>
+          </div>
+
+          <div class="card glass settings-card">
+            <div class="card-row" style="flex-wrap:wrap;gap:8px">
+              <h2 data-i18n="notifMatrixTitle">Уведомления и календарь (честно по платформам)</h2>
+              <button type="button" class="chip-btn" id="btn-open-onboarding" data-i18n="openOnboardingBtn">Мастер настройки</button>
+            </div>
+            <div class="settings-toggle-row" style="margin:6px 0 12px;padding:8px 10px;border-radius:var(--radius-sm,8px);background:var(--surface-2,rgba(255,255,255,0.04));border:1px solid var(--border)">
+              <div class="settings-toggle-meta">
+                <b data-i18n="mascotsToggleTitle">Анимированные маскоты</b>
+                <span class="tiny muted" data-i18n="mascotsToggleHint">Выключено по умолчанию для строгого интерфейса. Включите, чтобы показать персонажей и кроссовер-сцены в шапке.</span>
+              </div>
+              <label class="switch-pill">
+                <input type="checkbox" id="toggle-mascots" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-text" id="mascots-status-label">Выкл</span>
+              </label>
+            </div>
+            <p class="tiny muted" style="margin-bottom:10px" data-i18n="notifMatrixDesc">Без сервера фоновые push при закрытом приложении не гарантированы. Надёжная бесплатная альтернатива — экспорт .ics с напоминаниями VALARM (односторонний экспорт, без автосинхронизации).</p>
+            <div class="notif-matrix-wrap">
+              <table class="notif-matrix-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="notifColPlatform">Платформа</th>
+                    <th data-i18n="notifColOpen">Открытая PWA</th>
+                    <th data-i18n="notifColClosed">Закрытая PWA</th>
+                    <th data-i18n="notifColIcs">.ics + VALARM</th>
+                  </tr>
+                </thead>
+                <tbody id="notif-matrix-body"></tbody>
+              </table>
             </div>
           </div>
 

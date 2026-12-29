@@ -208,7 +208,7 @@ export function deterministicFallbackParse(text, events = [], refDateStr = null,
     const mm = String(Math.trunc(Number(timeM[2]))).padStart(2, "0");
     const oldS = parseIso(matchedEvent.start_at, tz);
     const oldE = parseIso(matchedEvent.end_at, tz);
-    const durMin = Math.max(15, Math.round((oldE.utcMs - oldS.utcMs) / 60000));
+    const durMin = Math.max(15, Math.round((oldE.epochMs - oldS.epochMs) / 60000));
     const newS = parseIso(`${targetDay}T${hh}:${mm}`, tz);
     const newE = addMinutes(newS, durMin, tz);
     changes.push({
@@ -343,7 +343,7 @@ export async function validateProposalChanges(db = defaultDb, sid, rawChanges = 
         item.new_start = toIso(sDt, tz);
         if (item.new_end) {
           const eDt = parseIso(item.new_end, tz);
-          if (eDt.utcMs <= sDt.utcMs) {
+          if (eDt.epochMs <= sDt.epochMs) {
             rejected.push({ title: item.title, reason: "End time must be after start time." });
             continue;
           }
@@ -353,7 +353,7 @@ export async function validateProposalChanges(db = defaultDb, sid, rawChanges = 
         } else if (action === "move" && item.old_start && item.old_end) {
           const oldS = parseIso(item.old_start, tz);
           const oldE = parseIso(item.old_end, tz);
-          const durMin = Math.max(15, Math.round((oldE.utcMs - oldS.utcMs) / 60000));
+          const durMin = Math.max(15, Math.round((oldE.epochMs - oldS.epochMs) / 60000));
           item.new_end = toIso(addMinutes(sDt, durMin, tz), tz);
         }
         if (item.new_end && item.event_type !== "exam") {
@@ -517,7 +517,7 @@ export async function applyProposal(db = defaultDb, proposalId) {
           try {
             durMin = Math.max(
               15,
-              Math.round((parseIso(ch.new_end, tz).utcMs - parseIso(ch.new_start, tz).utcMs) / 60000)
+              Math.round((parseIso(ch.new_end, tz).epochMs - parseIso(ch.new_start, tz).epochMs) / 60000)
             );
           } catch {
             durMin = 120;

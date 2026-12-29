@@ -83,3 +83,22 @@
 - **Проблеми:**
   - У першому прогоні Етапу 5 прибрано 4-рядковий дубль імпорту у `localApi.js` і виправлено захардкоджений ID події (`2` → фактичний `td2Id`) у `stage5-byok-ai-security.test.js` (оскільки `commute_to`/`commute_home` створюються автоматично). Усі 34/34 тестів зелені.
 - **Наступний крок:** Етап 6 — `pwa/public/sw.js` (повне кешування оболонки, network-only для AI, безпечне оновлення `#pwa-update-banner` без втрати IndexedDB), 7-кроковий перший запуск (`onboarding`), експорт календаря `.ics` (`VALARM`) + таблиця реальних можливостей сповіщень по платформах, встановлення Playwright і E2E-тести для 18 обов'язкових сценаріїв (чесно відокремлюючи емуляцію від фізичного iPhone).
+
+
+## 2026-12-29 · AntiGravity · Етапи 6–7 + Автоматичний фінальний аудит (`READY_FOR_OWNER_TESTING`)
+- **Файли:** `pwa/vite.config.js`, `pwa/src/platform/pwaUpdate.js`, `pwa/src/ui/onboarding.js`, `pwa/src/importExport/icsExport.js`, `pwa/src/ai/proposals.js`, `pwa/src/localApi.js`, `pwa/src/main.js`, `pwa/src/styles/pwa.css`, `pwa/src/ui/{app,i18nEn}.js`, `pwa/index.html`, `pwa/package.json`, `pwa/package-lock.json`, `pwa/playwright.config.js`, `pwa/.gitignore`, `pwa/public/{_headers,_redirects}`, `pwa/tests/unit/stage6-ics-sw-onboarding.test.js`, `pwa/tests/e2e/pwa-scenarios.spec.js`, `pwa/README.md`, `pwa/docs/{ARCHITECTURE,MIGRATION_PLAN,FEATURE_PARITY,SECURITY,PRIVACY,BACKUP_RESTORE,AI_CONFIGURATION,DEPLOYMENT_CLOUDFLARE,UPDATE_GUIDE,TEST_REPORT,KNOWN_LIMITATIONS,USER_GUIDE_UA,USER_GUIDE_FR,USER_GUIDE_RU}.md`, `.agent/{PARITY,PROGRESS,HANDOFF}.md`.
+- **Рішення:**
+  - Додано build-time генерацію `dist/sw.js` (`emitPrecacheSwPlugin`: точний precache усіх 17 ресурсів оболонки/workers/іконок, network-only для зовнішніх AI/авторизації, `SKIP_WAITING` лише за дією користувача через `#pwa-update-banner` без торкання `IndexedDB`).
+  - Реалізовано 7-кроковий onboarding (`onboarding.js`, без email/телефону/Telegram ID, пропуск необов'язкових кроків), `.ics` експорт із `VALARM` (`icsExport.js`) та чесну 6-платформену таблицю сповіщень у Settings.
+  - За запитом власника додано тумблер **«Анімовані маскоти»** (`#toggle-mascots`, **вимкнено за замовчуванням**, `data-mascots="off"`, усі 4 мови).
+  - Під час тестування виявлено та виправлено реальний баг `.utcMs` → `.epochMs` у `proposals.js` і `icsExport.js`.
+  - Додано `public/_headers` (CSP, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, політики кешу) і `public/_redirects`, а також усі 15 документів за MASTER_PROMPT §19 і перевірені ліміти Cloudflare Pages Free Plan.
+- **Перевірки та результати фінального аудиту:**
+  - `npm.cmd test` → **6/6 files, 38/38 passed** (11.25s, включно з 10/10 Python vs JS паритет-тестами).
+  - `npm.cmd run build` → exit 0 (`6.97s`), `fileCount: 19` (ліміт 20 000), `maxFileMB: 1.31` (ліміт 25 MiB), `hasSw: true`, `hasHeaders: true`, `hasRedirects: true`, `hasManifest: true`, `maxHeaderLineLen: 555` (ліміт 2 000).
+  - `npm.cmd run test:e2e` (Playwright Desktop Chromium 1280×800 + Mobile Emulation 390×844) → **4/4 passed** (31.9s, усі 18 обов'язкових сценаріїв включно з офлайн-перезапуском через SW, бекап/відновлення, `.ics` `VALARM`, мок HTTP 401 без витоку ключа, `QuotaExceededError`, TZ/DST, тумблер маскотів OFF→ON→OFF, overflow ≤ 4 px).
+  - Скан `pwa/dist/`: `maps: []`, `google_key: 0`, `anthropic_key: 0`, `openai_key: 0`, `telegram_org: 0`, `tg_webapp: 0`. Єдині згадки слова `telegram` — ключ `"telegram_bot_token"` у denylist бекапу й текст «без Telegram» в onboarding.
+  - `git remote -v` порожній; `reference/` не змінювався.
+- **Проблеми:**
+  - Немає блокуючих. Емуляція Playwright `390×844` не замінює тестування на фізичному iPhone / Android — внесено в `TEST_REPORT.md` та передано власнику.
+- **Фінальний статус:** `READY_FOR_OWNER_TESTING` (публікація та `git push` не виконувались без дозволу власника).

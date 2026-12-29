@@ -1,21 +1,28 @@
-Статус: свободно (READY_FOR_HANDOFF).
+Статус: READY_FOR_OWNER_TESTING (свободно).
 Дата обновления: 2026-12-29.
 Предыдущий агент: AntiGravity.
 Ветка: student (локальная, без remote и без push).
-Эталон: reference/ (только чтение, не изменять).
+Эталон: reference/ (только чтение, 0 изменений).
 Разработка: pwa/.
-Инструменты: Node.js v26.15.1 (`C:\Program Files\nodejs`, использовать `npm.cmd` / `npx.cmd`), Python 3.13.0, Git.
+Инструменты: Node.js v26.15.1 (`C:\Program Files\nodejs`, использовать `npm.cmd` / `npx.cmd`), Python 3.13.0, Git, Playwright Chromium 161.
 
-Что выполнено (5 из 7 этапов готовы):
-- Этап 1 (коммит `06e118e`): аудит `reference/`, `.agent/MASTER_PROMPT.md`, ссылки в `AGENTS.md`/`GEMINI.md`, `PARITY.md`, `MASTER_PLAN.md`, `PROGRESS.md`, Node.js LTS.
-- Этап 2 (коммит `1cbc2c2`): каркас `pwa/`, UI, 4 темы, 8 маскотов, 4 языка (`ru`/`uk`/`fr`/`en`), `adapter.js` (0 Telegram SDK).
-- Этап 3 (коммит `bb9a2a3`): 17 доменных модулей `src/domain/*` 1:1 к Python, Dexie v2 + `storageHealth.js`, сравнительные тесты Python vs JS.
-- Этап 4 (коммит `d970cc9`): локальный PDF vault (Web Worker + SHA-256), обмен расписанием группы (JSON/ICS/CSV/PDF, diff, Undo), шифрованные бэкапы JSON v3 (AES-256-GCM).
-- Этап 5 (зафиксирован в текущем локальном коммите): `src/security/keyVault.js` (Session Only RAM + opt-in Encrypted Local Storage AES-256-GCM / PBKDF2-SHA256 310k + автоблокировка + `redactSecrets`), `src/ai/providers.js` (`Google Gemini` через заголовок без URL-ключа, `Anthropic` с CORS-заголовком, `OpenAI`, `DeepSeek` честно помечен `cors_restricted`, `Custom` с SSRF-защитой), `src/ai/budgetGuard.js` (цены, лимиты, `ai_consent_v1`), `src/ai/proposals.js` (ISO-недели, валидация, конфликты, extra-подтверждение, 1-click Undo), `src/ai/chatEngine.js` (минимальный контекст, opt-in материалы), UI `#ai-dialog` + Settings + модалка согласия + opt-in история чата (`ru`/`uk`/`fr`/`en`). Тесты Vitest **34/34 passed**, `npm.cmd run build` (exit 0), скан `pwa/dist/` чист (0 секретов, 0 `.map`, 0 Telegram SDK).
+Итог выполнения (7 из 7 этапов завершены + автоматический финальный аудит):
+- Этап 1 (`06e118e`): аудит `reference/`, `.agent/MASTER_PROMPT.md`, ссылки в `AGENTS.md`/`GEMINI.md`, `PARITY.md`, `MASTER_PLAN.md`, Node.js LTS.
+- Этап 2 (`1cbc2c2`): каркас `pwa/`, UI, 4 темы, 8 маскотов, 4 языка (`ru`/`uk`/`fr`/`en`), `adapter.js` (0 Telegram SDK).
+- Этап 3 (`bb9a2a3`): 17 доменных модулей `src/domain/*` 1:1 к Python, Dexie v2 + `storageHealth.js`, сравнительные тесты Python vs JS.
+- Этап 4 (`d970cc9`): локальный PDF vault (Web Worker + SHA-256), обмен расписанием группы (JSON/ICS/CSV/PDF, diff, Undo), шифрованные бэкапы JSON v3 (AES-256-GCM).
+- Этап 5 (`8cda328`): BYOK AI (`providers.js`, `keyVault.js` Session Only RAM + opt-in AES-256-GCM/PBKDF2 310k + автоблокировка, `budgetGuard.js`, `proposals.js`, `chatEngine.js`), согласие, конфликт-проверка, 1-click Undo.
+- Этап 6 + Этап 7 (текущий локальный коммит): версионированный `dist/sw.js` (precache, network-only для AI, `#pwa-update-banner` без потери IndexedDB), 7-шаговый `onboarding.js`, экспорт `.ics` с `VALARM` + таблица уведомлений по 6 платформам, тумблер «Анимированные маскоты» (OFF по умолчанию), фикс `.utcMs` → `.epochMs`, `public/_headers` (CSP + кэш), `public/_redirects`, `pwa/.gitignore`, **15 документов** (`pwa/README.md` + `pwa/docs/*`), Playwright E2E (18 сценариев).
 
-Точный следующий шаг (Этап 6):
-1. Проверить `git status` и запустить `npm.cmd test` в `pwa/`.
-2. Реализовать `pwa/public/sw.js` (precache app shell, network-only / без кэша для внешних AI API, безопасное обнаружение новой версии и `#pwa-update-banner` с завершением текущих записей перед перезагрузкой, без удаления IndexedDB) и регистрацию SW в `src/main.js`.
-3. Реализовать 7-шаговый onboarding первого запуска (язык → тема → режим дня → импорт/пустой календарь → опциональный AI → инструкция установки на экран «Домой» → локальное хранение и бэкапы; каждый необязательный шаг пропускаемый; без email/телефона/Telegram ID).
-4. Реализовать `pwa/src/importExport/icsExport.js` (экспорт занятий, экзаменов, дедлайнов и учебных блоков в `.ics` с `VALARM` напоминаниями) + честную таблицу возможностей уведомлений по платформам (Android Chrome, iOS Safari, iOS PWA, Desktop Chrome/Firefox/Safari).
-5. Установить Playwright (`npm.cmd install -D @playwright/test`, с `BypassSandbox: true` только для установки), написать и прогнать E2E-тесты по 18 обязательным сценариям из мастер-промпта (честно разделяя автопроверки, эмуляцию и физический iPhone), обновить `.agent/*` и закоммитить Этап 6 локально.
+Финальные проверки:
+- `npm.cmd test`: **6/6 files, 38/38 passed** (10/10 Python vs JS parity).
+- `npm.cmd run build`: exit 0 (`19` файлов, макс. `1.31 MB`, `maps: []`, `maxHeaderLineLen: 555`).
+- `npm.cmd run test:e2e`: **4/4 passed** (Desktop Chromium + Mobile Emulation 390×844 — все 18 сценариев).
+- Скан `pwa/dist/`: 0 секретов, 0 source maps, 0 Telegram SDK.
+- `git remote -v`: пусто; `reference/`: 0 изменений.
+
+Оставшиеся действия для владельца:
+1. Открыть локальный предпросмотр (`http://127.0.0.1:4173/` или `cd pwa; npm.cmd run preview`) и проверить интерфейс (включая тумблер маскотов OFF/ON и 7-шаговый onboarding).
+2. При желании опубликовать на бесплатном Cloudflare Pages (`pages.dev`) вручную по `pwa/docs/DEPLOYMENT_CLOUDFLARE.md` (агент НЕ делал `git push` и НЕ публиковал).
+3. Проверить PWA на реальных физических устройствах (iPhone Safari + Dynamic Island PWA, Android Chrome в режиме полёта, Desktop Firefox/Safari) — эмуляция Playwright не заменяет физический iPhone.
+4. При желании протестировать BYOK AI с личным ограниченным API-ключом (Google Gemini / Anthropic / OpenRouter).

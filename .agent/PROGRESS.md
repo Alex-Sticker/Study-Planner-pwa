@@ -41,5 +41,14 @@
   - [x] Реалізовано `src/ai/chatEngine.js` (мінімальний контекст без `vault_keys`/PDF, opt-in вибір матеріалів, 8 персон, `settings_patch` whitelist, `parseScheduleInput`, `transcribeAudioInput`)
   - [x] Підключено endpoints у `src/localApi.js` і розширено UI (`#ai-dialog`, Settings, модалка згоди, Undo, конфлікти, opt-in історія чату, паритет `ru`/`uk`/`fr`/`en`)
   - [x] Пройдено `npm.cmd test`: **34/34 passed** (`5 passed (5)`), `npm.cmd run build` (exit 0, `6.45s`), скан `pwa/dist/` (0 секретів, 0 `.map`, 0 Telegram SDK)
-- [ ] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E** *(наступний крок)*
-- [ ] **Етап 7: Cloudflare Pages конфіг, 15 документів, безпека, фінальний аудит (`READY_FOR_OWNER_TESTING`)**
+- [x] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E**
+  - [x] Додано генерацію версіонованого `dist/sw.js` у `pwa/vite.config.js` (`emitPrecacheSwPlugin`: повний precache оболонки + workers, network-only для AI/авторизації, `SKIP_WAITING` лише за кліком користувача без видалення `IndexedDB`) та контролер `src/platform/pwaUpdate.js` (`#pwa-update-banner`, `beforeinstallprompt`)
+  - [x] Реалізовано 7-кроковий onboarding `src/ui/onboarding.js` (без email/телефону/Telegram ID, усі необов'язкові кроки пропускаються) та кнопку повторного відкриття в Settings
+  - [x] Реалізовано експорт `.ics` із `VALARM` (`src/importExport/icsExport.js`) та чесну 6-платформену таблицю сповіщень у Settings; виправлено баг `.utcMs` → `.epochMs` у `proposals.js` та `icsExport.js`
+  - [x] Додано тумблер **«Анімовані маскоти»** (`#toggle-mascots`, **вимкнено за замовчуванням**, `data-mascots="off"`, 4 мови) за запитом власника
+  - [x] Встановлено Playwright + Chromium, пройдено E2E на **18 обов'язкових сценаріїв** (`4 passed`: Desktop Chromium + Mobile Emulation 390×844)
+- [x] **Етап 7 та автоматичний фінальний аудит (`READY_FOR_OWNER_TESTING`)**
+  - [x] Додано `pwa/public/_headers` (CSP, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, політики кешу для `/sw.js`, `/index.html`, `/assets/*`) і `pwa/public/_redirects` (`/* /index.html 200`), а також `pwa/.gitignore` і скрипт `test:e2e`
+  - [x] Перевірено актуальні офіційні ліміти Cloudflare Pages Free Plan (Unlimited static bandwidth/requests, 500 builds/month, 20 000 файлів, 25 MiB max file, `_headers` ≤ 100 правил / 2 000 символів)
+  - [x] Створено всі **15 документів** (`pwa/README.md` + 14 файлів у `pwa/docs/`, українською + `USER_GUIDE_FR/UA/RU`)
+  - [x] Пройдено фінальний аудит: Vitest **6/6 файлів, 38/38 passed** (10/10 Python parity), Playwright **4/4 passed** (18 сценаріїв), `vite build` exit 0 (`19` файлів, макс. `1.31 MB`, `maxHeaderLineLen: 555`, `maps: []`, 0 секретів, 0 Telegram SDK), `reference/` не змінювався, `git remote -v` порожній
