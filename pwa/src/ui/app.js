@@ -263,6 +263,34 @@ export function bootApp() {
       todayExamsTomorrow: "завтра",
       todayExamsInDays: (d) => `${d} д`,
       exportJsonBtn: "Экспорт JSON", importJsonBtn: "Импорт JSON", wipeAllBtn: "Удалить абсолютно все данные",
+      scheduleShareTitle: "Расписание для группы (импорт и обмен)",
+      scheduleShareDesc: "Создайте чистый JSON-файл только с парами и экзаменами (без личных задач, оценок и ключей) или импортируйте JSON / ICS / CSV / PDF с предпросмотром изменений.",
+      scheduleExportBtn: "Экспорт расписания",
+      scheduleImportBtn: "Импорт (JSON / ICS / CSV / PDF)",
+      scheduleExportTitle: "Экспорт расписания для одногруппников",
+      scheduleGroupLabelPh: "L2_Physique_Chimie_S4_Groupe_A",
+      scheduleExportHint: "Необязательное имя файла/группы (экспортируются только пары и экзамены; задачи, оценки, заметки и API-ключи исключены).",
+      scheduleExportedToast: (n, name) => `Экспортировано ${n} пар → ${name}`,
+      scheduleDiffTitle: "Предпросмотр импорта расписания",
+      scheduleDiffSummary: (a, u, d, ex) => `Новых: ${a} · Обновлений: ${u} · Дубликатов пропущено: ${d} · Новых экзаменов: ${ex}`,
+      scheduleApplyBtn: "Применить выбранное",
+      scheduleImportedToast: (a, u, ex) => `Импортировано: +${a} новых, ~${u} обновл., +${ex} экз.`,
+      scheduleNothingNew: "Новых или изменённых записей не найдено (все совпадают с текущим расписанием).",
+      scheduleNotesSafeHint: "Личные задачи и заметки сохраняются при обновлении существующих пар.",
+      backupStorageWarning: "Данные хранятся локально в браузере: очистка данных сайта, удаление PWA или потеря устройства приведут к потере без резервной копии.",
+      backupReminderNever: "Напоминание: вы ещё ни разу не сохраняли резервную копию. Экспортируйте JSON для защиты данных.",
+      backupReminderOld: (d) => `Напоминание: последняя копия была ${d} дн. назад. Рекомендуем сохранить свежий JSON.`,
+      backupExportModalTitle: "Экспорт резервной копии",
+      backupPlainBtn: "Обычный JSON",
+      backupEncryptLabel: "Опциональное шифрование паролем (AES-256-GCM)",
+      backupEncryptPh: "Мин. 6 символов (пусто — обычный JSON)",
+      backupEncryptBtn: "Экспорт с паролем",
+      backupPasswordTooShort: "Пароль должен содержать минимум 6 символов.",
+      backupPasswordPrompt: "Эта резервная копия зашифрована. Введите пароль для предпросмотра и восстановления:",
+      backupUnlockBtn: "Расшифровать",
+      backupPreviewTitle: "Предпросмотр восстановления копии",
+      backupPreviewSummary: (v, total) => `Копия v${v} · Всего записей: ${total}. Текущие локальные данные будут заменены.`,
+      backupConfirmRestoreBtn: "Заменить и восстановить",
       clearHistoryBtn: "Очистить историю",
       clearHistoryTitle: "Очистить историю изменений",
       clearHistoryDesc: "Будет очищен только журнал истории изменений (кнопки отмены ↺). Расписание, задачи, оценки, экзамены, файлы и настройки останутся нетронутыми.",
@@ -535,6 +563,34 @@ export function bootApp() {
       todayExamsTomorrow: "завтра",
       todayExamsInDays: (d) => `${d} д`,
       exportJsonBtn: "Експорт JSON", importJsonBtn: "Імпорт JSON", wipeAllBtn: "Видалити абсолютно всі дані",
+      scheduleShareTitle: "Розклад для групи (імпорт і обмін)",
+      scheduleShareDesc: "Створіть чистий JSON-файл лише з парами та іспитами (без особистих задач, оцінок і ключів) або імпортуйте JSON / ICS / CSV / PDF з попереднім переглядом змін.",
+      scheduleExportBtn: "Експорт розкладу",
+      scheduleImportBtn: "Імпорт (JSON / ICS / CSV / PDF)",
+      scheduleExportTitle: "Експорт розкладу для одногрупників",
+      scheduleGroupLabelPh: "L2_Physique_Chimie_S4_Groupe_A",
+      scheduleExportHint: "Необов'язкова назва файлу/групи (експортуються лише пари та іспити; задачі, оцінки, нотатки та API-ключі виключено).",
+      scheduleExportedToast: (n, name) => `Експортовано ${n} пар → ${name}`,
+      scheduleDiffTitle: "Попередній перегляд імпорту розкладу",
+      scheduleDiffSummary: (a, u, d, ex) => `Нових: ${a} · Оновлень: ${u} · Дублікатів пропущено: ${d} · Нових іспитів: ${ex}`,
+      scheduleApplyBtn: "Застосувати вибране",
+      scheduleImportedToast: (a, u, ex) => `Імпортовано: +${a} нових, ~${u} оновл., +${ex} ісп.`,
+      scheduleNothingNew: "Нових або змінених записів не знайдено (усі збігаються з поточним розкладом).",
+      scheduleNotesSafeHint: "Особисті задачі й нотатки зберігаються при оновленні наявних пар.",
+      backupStorageWarning: "Дані зберігаються локально в браузері: очищення даних сайту, видалення PWA або втрата пристрою призведуть до втрати без резервної копії.",
+      backupReminderNever: "Нагадування: ви ще жодного разу не створювали резервну копію. Експортуйте JSON для захисту даних.",
+      backupReminderOld: (d) => `Нагадування: остання копія була ${d} дн. тому. Радимо зберегти свіжий JSON.`,
+      backupExportModalTitle: "Експорт резервної копії",
+      backupPlainBtn: "Звичайний JSON",
+      backupEncryptLabel: "Опційне шифрування паролем (AES-256-GCM)",
+      backupEncryptPh: "Мін. 6 символів (порожньо — звичайний JSON)",
+      backupEncryptBtn: "Експорт з паролем",
+      backupPasswordTooShort: "Пароль має містити щонайменше 6 символів.",
+      backupPasswordPrompt: "Ця резервна копія зашифрована. Введіть пароль для перегляду та відновлення:",
+      backupUnlockBtn: "Розшифрувати",
+      backupPreviewTitle: "Попередній перегляд відновлення копії",
+      backupPreviewSummary: (v, total) => `Копія v${v} · Усього записів: ${total}. Поточні локальні дані буде замінено.`,
+      backupConfirmRestoreBtn: "Замінити та відновити",
       clearHistoryBtn: "Очистити історію",
       clearHistoryTitle: "Очистити історію змін",
       clearHistoryDesc: "Буде очищено лише журнал історії змін (кнопки скасування ↺). Розклад, завдання, оцінки, іспити, файли та налаштування залишаться без змін.",
@@ -807,6 +863,34 @@ export function bootApp() {
       todayExamsTomorrow: "dem.",
       todayExamsInDays: (d) => `J-${d}`,
       exportJsonBtn: "Exporter JSON", importJsonBtn: "Importer JSON", wipeAllBtn: "Supprimer toutes les données",
+      scheduleShareTitle: "Emploi du temps de groupe (import et partage)",
+      scheduleShareDesc: "Exportez un JSON propre contenant uniquement les cours et examens (sans tâches personnelles, notes ni clés) ou importez JSON / ICS / CSV / PDF avec aperçu des différences.",
+      scheduleExportBtn: "Exporter le planning",
+      scheduleImportBtn: "Importer (JSON / ICS / CSV / PDF)",
+      scheduleExportTitle: "Exporter le planning pour la promo",
+      scheduleGroupLabelPh: "L2_Physique_Chimie_S4_Groupe_A",
+      scheduleExportHint: "Nom de fichier/groupe facultatif (seuls les cours et examens sont inclus ; tâches, notes et clés API sont exclues).",
+      scheduleExportedToast: (n, name) => `${n} cours exportés → ${name}`,
+      scheduleDiffTitle: "Aperçu de l'importation",
+      scheduleDiffSummary: (a, u, d, ex) => `Nouveaux : ${a} · Modifiés : ${u} · Doublons ignorés : ${d} · Examens ajoutés : ${ex}`,
+      scheduleApplyBtn: "Appliquer la sélection",
+      scheduleImportedToast: (a, u, ex) => `Importé : +${a} nouveaux, ~${u} modifiés, +${ex} examens`,
+      scheduleNothingNew: "Aucune nouveauté ni modification détectée (tout correspond déjà au planning).",
+      scheduleNotesSafeHint: "Vos tâches et notes personnelles sont préservées lors de la mise à jour des cours.",
+      backupStorageWarning: "Les données restent locales dans le navigateur : effacer les données du site, supprimer la PWA ou perdre l'appareil les supprime sans sauvegarde.",
+      backupReminderNever: "Rappel : aucune sauvegarde locale créée pour l'instant. Exportez un JSON pour protéger vos données.",
+      backupReminderOld: (d) => `Rappel : dernière sauvegarde il y a ${d} jours. Pensez à exporter une copie récente.`,
+      backupExportModalTitle: "Exporter une sauvegarde",
+      backupPlainBtn: "JSON simple",
+      backupEncryptLabel: "Chiffrement facultatif par mot de passe (AES-256-GCM)",
+      backupEncryptPh: "Min. 6 caractères (vide = JSON simple)",
+      backupEncryptBtn: "Exporter chiffré",
+      backupPasswordTooShort: "Le mot de passe doit contenir au moins 6 caractères.",
+      backupPasswordPrompt: "Cette sauvegarde est chiffrée. Entrez le mot de passe pour l'aperçu et la restauration :",
+      backupUnlockBtn: "Déchiffrer",
+      backupPreviewTitle: "Aperçu de la restauration",
+      backupPreviewSummary: (v, total) => `Sauvegarde v${v} · Total d'enregistrements : ${total}. Les données locales actuelles seront remplacées.`,
+      backupConfirmRestoreBtn: "Remplacer et restaurer",
       clearHistoryBtn: "Vider l'historique",
       clearHistoryTitle: "Vider l'historique des modifications",
       clearHistoryDesc: "Seul le journal de l'historique (boutons d'annulation ↺) sera vidé. Votre emploi du temps, tâches, notes, examens, PDF et paramètres resteront intacts.",
@@ -6196,7 +6280,22 @@ export function bootApp() {
   }
 
   async function loadSettings() {
-    const [sData, hData] = await Promise.all([api("/api/settings"), api("/api/history")]);
+    const [sData, hData, remData] = await Promise.all([
+      api("/api/settings"),
+      api("/api/history"),
+      api("/api/backup/reminder").catch(() => null),
+    ]);
+    const remBanner = document.getElementById("backup-reminder-banner");
+    if (remBanner) {
+      if (remData && remData.should_remind) {
+        remBanner.textContent = remData.last_backup_at
+          ? tr("backupReminderOld")(remData.days_since_backup ?? 14)
+          : tr("backupReminderNever");
+        remBanner.classList.remove("hidden");
+      } else {
+        remBanner.classList.add("hidden");
+      }
+    }
     const form = document.getElementById("settings-form");
     const modelInput = form.elements.namedItem("ai_model");
     if (modelInput) modelInput.disabled = true;
@@ -11236,19 +11335,24 @@ const byId = id => document.getElementById(id);
     window.alert(message);
   }
 
-  document.getElementById("btn-export-backup").addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    if (button.disabled) return;
+  async function runBackupExport(button, password = null) {
     button.disabled = true;
     button.textContent = tr("backupBusy");
     try {
-      const data = await api("/api/backup/export");
-      if (data.format !== "study-planner-s4-backup") throw new Error(tr("backupFailed"));
+      const data = password
+        ? await api("/api/backup/export", { method: "POST", json: { password } })
+        : await api("/api/backup/export");
+      if (data.format !== "study-planner-s4-backup" && data.format !== "study-planner-s4-backup-encrypted") {
+        throw new Error(tr("backupFailed"));
+      }
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const fname = "study-planner-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      const suffix = password ? "-encrypted" : "";
+      const fname = "study-planner-backup-" + new Date().toISOString().slice(0, 10) + suffix + ".json";
       if (platform && typeof platform.downloadBlob === "function") {
         platform.downloadBlob(blob, fname);
       }
+      const remBanner = document.getElementById("backup-reminder-banner");
+      if (remBanner) remBanner.classList.add("hidden");
       showToast(tr("backupDownload"));
     } catch (err) {
       backupNotice(err.message || tr("backupFailed"));
@@ -11256,17 +11360,174 @@ const byId = id => document.getElementById(id);
       button.disabled = false;
       button.textContent = tr("exportJsonBtn");
     }
+  }
+
+  document.getElementById("btn-export-backup").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    openModal(tr("backupExportModalTitle"), `
+      <div class="stack" style="gap:10px">
+        <p class="tiny muted" style="margin:0">${esc(tr("backupNoKeysNote"))}</p>
+        <label>
+          <span class="tiny">${esc(tr("backupEncryptLabel"))}</span>
+          <input type="password" class="input" id="backup-export-pwd" autocomplete="new-password" placeholder="${esc(tr("backupEncryptPh"))}" />
+        </label>
+        <div class="btn-row" style="justify-content:flex-end;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" id="btn-backup-export-plain">${esc(tr("backupPlainBtn"))}</button>
+          <button type="button" class="btn btn-primary" id="btn-backup-export-enc">${esc(tr("backupEncryptBtn"))}</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("btn-backup-export-plain")?.addEventListener("click", () => {
+      closeModal();
+      runBackupExport(button, null);
+    });
+    document.getElementById("btn-backup-export-enc")?.addEventListener("click", () => {
+      const pwd = document.getElementById("backup-export-pwd")?.value || "";
+      if (pwd.length < 6) {
+        showToast(tr("backupPasswordTooShort"));
+        return;
+      }
+      closeModal();
+      runBackupExport(button, pwd);
+    });
   });
+
+  function showBackupPreviewModal(rawJson, preview, password = null) {
+    const rowsHtml = Object.entries(preview.counts || {})
+      .filter(([, n]) => n > 0)
+      .map(([tbl, n]) => `<div class="card-row" style="margin:2px 0"><span class="tiny">${esc(tbl)}</span><span class="badge">${n}</span></div>`)
+      .join("");
+    openModal(tr("backupPreviewTitle"), `
+      <div class="stack" style="gap:10px">
+        <div class="warn-box tiny">${esc(tr("backupPreviewSummary")(preview.version, preview.total_records))}</div>
+        <div style="max-height:200px;overflow:auto">${rowsHtml}</div>
+        <div class="btn-row" style="justify-content:flex-end">
+          <button type="button" class="btn btn-ghost" id="btn-backup-cancel-restore">${esc(tr("cancelBtn"))}</button>
+          <button type="button" class="btn btn-danger-solid" id="btn-backup-do-restore">${esc(tr("backupConfirmRestoreBtn"))}</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("btn-backup-cancel-restore")?.addEventListener("click", closeModal);
+    document.getElementById("btn-backup-do-restore")?.addEventListener("click", async (ev) => {
+      ev.currentTarget.disabled = true;
+      try {
+        await api("/api/backup/restore", { method: "POST", json: { backup: rawJson, password } });
+        closeModal();
+        await refreshAll();
+        showToast(tr("backupRestored"));
+      } catch (err) {
+        ev.currentTarget.disabled = false;
+        showToast(err.message);
+      }
+    });
+  }
 
   document.getElementById("backup-file-input").addEventListener("change", async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     try {
-      const json = JSON.parse(await f.text());
-      if (!await confirmBackup(tr("restoreConfirm"))) return;
-      await api("/api/backup/restore", { method: "POST", json });
-      await refreshAll();
-      showToast(tr("backupRestored"));
+      const rawJson = JSON.parse(await f.text());
+      const preview = await api("/api/backup/preview", { method: "POST", json: { backup: rawJson } });
+      if (preview.requires_password) {
+        openModal(tr("backupPreviewTitle"), `
+          <div class="stack" style="gap:10px">
+            <p class="tiny" style="margin:0">${esc(tr("backupPasswordPrompt"))}</p>
+            <input type="password" class="input" id="backup-unlock-pwd" autocomplete="current-password" />
+            <div class="btn-row" style="justify-content:flex-end">
+              <button type="button" class="btn btn-ghost" id="btn-backup-unlock-cancel">${esc(tr("cancelBtn"))}</button>
+              <button type="button" class="btn btn-primary" id="btn-backup-unlock-go">${esc(tr("backupUnlockBtn"))}</button>
+            </div>
+          </div>
+        `);
+        document.getElementById("btn-backup-unlock-cancel")?.addEventListener("click", closeModal);
+        document.getElementById("btn-backup-unlock-go")?.addEventListener("click", async () => {
+          const pwd = document.getElementById("backup-unlock-pwd")?.value || "";
+          try {
+            const decPreview = await api("/api/backup/preview", { method: "POST", json: { backup: rawJson, password: pwd } });
+            showBackupPreviewModal(rawJson, decPreview, pwd);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      } else {
+        showBackupPreviewModal(rawJson, preview, null);
+      }
+    } catch (err) { showToast(err.message); }
+    finally { e.target.value = ""; }
+  });
+
+  const exportSchedBtn = document.getElementById("btn-export-schedule");
+  if (exportSchedBtn) exportSchedBtn.addEventListener("click", () => {
+    openModal(tr("scheduleExportTitle"), `
+      <div class="stack" style="gap:10px">
+        <p class="tiny muted" style="margin:0">${esc(tr("scheduleExportHint"))}</p>
+        <input type="text" class="input" id="schedule-group-input" placeholder="${esc(tr("scheduleGroupLabelPh"))}" />
+        <div class="btn-row" style="justify-content:flex-end">
+          <button type="button" class="btn btn-ghost" id="btn-sched-exp-cancel">${esc(tr("cancelBtn"))}</button>
+          <button type="button" class="btn btn-primary" id="btn-sched-exp-go">${esc(tr("scheduleExportBtn"))}</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("btn-sched-exp-cancel")?.addEventListener("click", closeModal);
+    document.getElementById("btn-sched-exp-go")?.addEventListener("click", async () => {
+      const grp = document.getElementById("schedule-group-input")?.value || "";
+      try {
+        const res = await api(`/api/schedule/export?group=${encodeURIComponent(grp)}`);
+        const blob = new Blob([JSON.stringify(res.payload, null, 2)], { type: "application/json" });
+        if (platform && typeof platform.downloadBlob === "function") {
+          platform.downloadBlob(blob, res.filename);
+        }
+        closeModal();
+        showToast(tr("scheduleExportedToast")(res.payload.events.length, res.filename));
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
+
+  const schedImpInput = document.getElementById("schedule-import-input");
+  if (schedImpInput) schedImpInput.addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const fd = new FormData();
+      fd.append("file", f, f.name);
+      const preview = await api("/api/schedule/import/preview", { method: "POST", body: fd });
+      const c = preview.counts || { added: 0, updated: 0, duplicates: 0, exams_added: 0 };
+      const warningsHtml = (preview.warnings || []).map((w) => `<div class="warn-box tiny">${esc(w)}</div>`).join("");
+      const itemsHtml = [
+        ...(preview.added || []).map((ev) => `<label class="card-row" style="gap:8px;margin:4px 0"><input type="checkbox" class="sched-imp-chk" value="${esc(ev.key)}" checked /><span class="tiny" style="flex:1"><b>+ ${esc(ev.title)}</b> · ${esc(ev.start_at.slice(0, 16).replace("T", " "))}${ev.room ? ` (${esc(ev.room)})` : ""}</span></label>`),
+        ...(preview.updated || []).map((u) => `<label class="card-row" style="gap:8px;margin:4px 0"><input type="checkbox" class="sched-imp-chk" value="${esc(u.key)}" checked /><span class="tiny" style="flex:1"><b>~ ${esc(u.after.title)}</b> · ${esc(u.changed_fields.join(", "))}</span></label>`),
+        ...(preview.exams_added || []).map((ex) => `<label class="card-row" style="gap:8px;margin:4px 0"><input type="checkbox" class="sched-imp-chk" value="${esc(ex.key)}" checked /><span class="tiny" style="flex:1"><b>★ ${esc(ex.title)}</b> · ${esc(ex.exam_at.slice(0, 16).replace("T", " "))}</span></label>`),
+      ].join("");
+      const hasChanges = c.added + c.updated + c.exams_added > 0;
+      openModal(tr("scheduleDiffTitle"), `
+        <div class="stack" style="gap:10px">
+          <div class="tiny" style="font-weight:700">${esc(tr("scheduleDiffSummary")(c.added, c.updated, c.duplicates, c.exams_added))}</div>
+          ${warningsHtml}
+          <p class="tiny muted" style="margin:0">${esc(tr("scheduleNotesSafeHint"))}</p>
+          <div style="max-height:240px;overflow:auto">${itemsHtml || `<div class="tiny muted">${esc(tr("scheduleNothingNew"))}</div>`}</div>
+          <div class="btn-row" style="justify-content:flex-end">
+            <button type="button" class="btn btn-ghost" id="btn-sched-imp-cancel">${esc(tr("cancelBtn"))}</button>
+            ${hasChanges ? `<button type="button" class="btn btn-primary" id="btn-sched-imp-apply">${esc(tr("scheduleApplyBtn"))}</button>` : ""}
+          </div>
+        </div>
+      `);
+      document.getElementById("btn-sched-imp-cancel")?.addEventListener("click", closeModal);
+      document.getElementById("btn-sched-imp-apply")?.addEventListener("click", async (ev) => {
+        ev.currentTarget.disabled = true;
+        const selectedKeys = Array.from(document.querySelectorAll(".sched-imp-chk:checked")).map((el) => el.value);
+        try {
+          const res = await api("/api/schedule/import/apply", { method: "POST", json: { preview, selected_keys: selectedKeys } });
+          closeModal();
+          await refreshAll();
+          showToast(tr("scheduleImportedToast")(res.added_count, res.updated_count, res.exams_added_count));
+        } catch (err) {
+          ev.currentTarget.disabled = false;
+          showToast(err.message);
+        }
+      });
     } catch (err) { showToast(err.message); }
     finally { e.target.value = ""; }
   });

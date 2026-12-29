@@ -51,3 +51,19 @@
   - Перший прогон показав очікуване розходження у старому тесті Етапу 2 (`stage2-ui-parity.test.js`), який перевіряв каркасну заглушку (1 подія замість 4 із `commute_to`, `commute_home`, `auto_plan` і без `+01:00` офсету). Тест оновлено під реальну Python-паритетну поведінку.
   - Попередження Vite про розмір чанка `>500 kB` — оптимізуємо code-splitting на Етапі 6/7 (разом із Web Worker для PDF).
 - **Наступний крок:** Етап 4 — локальний PDF vault (`pdfjs-dist` Web Worker, Web Crypto SHA-256 дедуплікація, евристичне іменування без ШІ), імпорт/поширення розкладу (`JSON`, `ICS`, `CSV`, `PDF` з пошуком дублікатів, diff-переглядом і вибірковим злиттям), версіоновані JSON-бекапи з прев'ю, опційним шифруванням паролем (AES-256-GCM + PBKDF2), нагадуванням про бекап та виключенням `vault_keys`.
+
+
+## 2026-12-29 · AntiGravity · Етап 4 (PDF Web Worker, імпорт розкладу JSON/ICS/CSV/PDF, шифровані бекапи)
+- **Файли:** `pwa/src/workers/pdfExtractWorker.js`, `pwa/src/domain/pdfExtractor.js`, `pwa/src/domain/materialsVault.js`, `pwa/src/importExport/scheduleShare.js`, `pwa/src/security/cryptoBackup.js`, `pwa/src/importExport/backup.js`, `pwa/src/localApi.js`, `pwa/index.html`, `pwa/src/ui/app.js`, `pwa/src/ui/i18nEn.js`, `pwa/tests/unit/stage4-pdf-import-backup.test.js`, `.agent/{PARITY,PROGRESS,HANDOFF}.md`.
+- **Рішення:**
+  - Локальне вилучення тексту PDF у виділеному Web Worker (`pdfjs-dist`), SHA-256 дедуплікація через Web Crypto API, chunked Base64 (32 КБ), ліміт 15 МБ, евристичне іменування 1:1 із `reference/app/services/materials.py`, безпечний fallback на `pdfjs-dist/legacy/build/pdf.mjs` для Node/jsdom і `readBlobBytes` для старих WebView.
+  - Реалізовано `scheduleShare.js`: експорт чистого розкладу групи (лише активні пари й іспити без задач, оцінок, нотаток і ключів), парсери JSON, RFC 5545 ICS (`TZID`/`Z`/line unfolding), RFC 4180 CSV (`,` і `;`), та текстового шару PDF; прев'ю дублікатів/diff, вибіркове застосування без перезапису особистих нотаток/задач та Undo.
+  - Реалізовано `cryptoBackup.js` (AES-256-GCM + PBKDF2-SHA256 310 000 ітерацій + унікальні сіль/IV, пароль ніде не зберігається) і `backup.js` (JSON v3, рекурсивне видалення секретних ключів, повне виключення `vault_keys`, прев'ю перед відновленням, нагадування про бекап).
+  - Додано картку обміну розкладом, банер-нагадування та модалки шифрованого експорту/прев'ю відновлення в Settings (`ru`/`uk`/`fr`/`en` із повним паритетом нових ключів).
+- **Перевірки та результати:**
+  - `npm.cmd test` → `Test Files 4 passed (4), Tests 27 passed (27)` (`stage2-ui-parity` 5, `stage3-db-migrations-dst` 7, `stage4-pdf-import-backup` 5, `python-vs-js` 10).
+  - `npm.cmd run build` → `dist/` зібрано за `3.30s` (exit 0); створено `pdfExtractWorker-B_vYPmXP.js`, `pdf.worker.min-yatZIOMy.mjs`, `pdf-CIFzrehN.js`, `index-U5AqTs5f.js`.
+  - Скан `pwa/dist/`: `html_telegram_org: False`, `manifest: True`, `has_worker: True`. Єдине входження `telegram` у JS-бандлі — назва забороненого поля `"telegram_bot_token"` у `FORBIDDEN_SECRET_KEYS` (`backup.js`); жодного SDK чи API Telegram немає.
+- **Проблеми:**
+  - Під час першого прогону тестів Етапу 4 виправлено 3 дрібні речі (jsdom/Node realm порівняння `Uint8Array`, відсутність `Blob.arrayBuffer()` у старому jsdom → додано `readBlobBytes`, і ім'я експорту `I18N_EN`). Усі 27 тестів зелені.
+- **Наступний крок:** Етап 5 — перевірити актуальні офіційні доки CORS/ToS для Google Gemini, OpenAI, DeepSeek та Custom OpenAI-compatible; реалізувати `AIProvider`, режим `Session Only` (RAM за замовчуванням) + опційний `Encrypted Local Storage` (Web Crypto AES-256-GCM + PBKDF2-SHA256 + сіль/IV + автоблокування при бездіяльності, пароль не зберігається), модалку згоди перед першим запитом, валідацію/прев'ю/Undo змін від ШІ, офлайн-фолбеки та тести (включаючи невірний ключ і відсутність мережі).

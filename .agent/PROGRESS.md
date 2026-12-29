@@ -27,7 +27,12 @@
   - [x] Перепідключено `src/localApi.js` до `src/domain/*`, у `src/main.js` додано `checkDatabaseIntegrity` та `consolidateFragmentedAutoPlanBlocks` при запуску
   - [x] Згенеровано еталонні фікстури `pwa/tests/parity/python-reference-fixtures.json` через `pwa/scripts/generate_parity_fixtures.py` (з `reference/app/*` тільки читання + `httpx` stub)
   - [x] Пройдено `npm.cmd test`: 22/22 passed (`stage2-ui-parity` 5, `stage3-db-migrations-dst` 7, `python-vs-js` 10), `npm.cmd run build` (exit 0, 0 витоків `telegram`)
-- [ ] **Етап 4: Локальні PDF (Web Worker), імпорт розкладів з дублікатами/diff, бекапи (JSON + опційне шифрування)** *(наступний крок)*
-- [ ] **Етап 5: BYOK AI (перевірка CORS/ToS, `AIProvider`, Session Only + AES-256-GCM, згода, Undo)**
+- [x] **Етап 4: Локальні PDF (Web Worker), імпорт розкладів з дублікатами/diff, бекапи (JSON + опційне шифрування)**
+  - [x] Реалізовано `src/workers/pdfExtractWorker.js` (`pdfjs-dist`), `src/domain/pdfExtractor.js` (Web Crypto SHA-256, chunked Base64, `readBlobBytes`, fallback на `pdfjs-dist/legacy/build/pdf.mjs` та мінімальний PDF-парсер), `src/domain/materialsVault.js` (евристичне іменування, дедуплікація SHA-256, ліміт 15 МБ, `Blob` перегляд, `ingestPdfDocument`)
+  - [x] Реалізовано `src/importExport/scheduleShare.js` (чистий експорт групи без особистих даних, імпорт JSON/ICS/CSV/PDF, пошук дублікатів, diff-перегляд, вибіркове злиття зі збереженням нотаток/задач та Undo)
+  - [x] Реалізовано `src/security/cryptoBackup.js` (AES-256-GCM + PBKDF2-SHA256 310k + випадкові сіль/IV) та `src/importExport/backup.js` (JSON v3, очищення секретних ключів, виключення `vault_keys`, прев'ю, нагадування про бекап)
+  - [x] Підключено endpoints у `src/localApi.js` і додано UI в Settings (`index.html`, `src/ui/app.js`, `src/ui/i18nEn.js` із точним паритетом ключів `ru`/`uk`/`fr`/`en`)
+  - [x] Пройдено `npm.cmd test`: 27/27 passed (`stage4-pdf-import-backup` 5/5) та `npm.cmd run build` (exit 0, worker-бандл згенеровано)
+- [ ] **Етап 5: BYOK AI (перевірка CORS/ToS, `AIProvider`, Session Only + AES-256-GCM, згода, Undo)** *(наступний крок)*
 - [ ] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E**
 - [ ] **Етап 7: Cloudflare Pages конфіг, 15 документів, безпека, фінальний аудит (`READY_FOR_OWNER_TESTING`)**

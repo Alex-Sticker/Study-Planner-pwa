@@ -41,6 +41,13 @@ import {
 } from "./domain/events.js";
 import { computeExamPriorities } from "./domain/examPriority.js";
 import { createGrade, deleteGrade, getGradesProgress, updateGrade } from "./domain/grades.js";
+import {
+  deleteMaterialFile,
+  getMaterialFileBlob,
+  ingestPdfDocument,
+  uploadMaterialFile,
+} from "./domain/materialsVault.js";
+import { readBlobBytes } from "./domain/pdfExtractor.js";
 import { ensureDailyMotivationReminder, getDailyQuote } from "./domain/motivation.js";
 import { clearDemoData, seedDemoWeek } from "./domain/seedDemo.js";
 import {
@@ -53,6 +60,19 @@ import {
 } from "./domain/semesters.js";
 import { SCHEDULE_UE_CODE, syncSubjectFoldersFromSchedule } from "./domain/subjectMatcher.js";
 import { syncSundayProgramming } from "./domain/sundayProgramming.js";
+import {
+  exportBackupData,
+  getBackupReminderStatus,
+  restoreBackupData,
+  validateAndPreviewBackup,
+} from "./importExport/backup.js";
+import {
+  applyScheduleImport,
+  exportShareableSchedule,
+  parseScheduleFile,
+  previewScheduleImport,
+  readScheduleInputFromPayload,
+} from "./importExport/scheduleShare.js";
 import {
   addDays,
   addMinutes,
@@ -781,7 +801,7 @@ export function createLocalApi(targetDb = defaultDb) {
       });
     }
 
-    // Materials (Stage 4 upgrades PDF extraction & SHA-256)
+    // Materials & Local PDF Vault (Stage 4: Web Worker extraction + SHA-256 dedup)
     if (pathname === "/api/materials" && method === "GET") {
       const subjects = await targetDb.subjects.where("semester_id").equals(sid).toArray();
       const subjMap = new Map(subjects.map((s) => [Number(s.id), s]));
@@ -821,13 +841,87 @@ export function createLocalApi(targetDb = defaultDb) {
     if (pathname === "/api/materials/folders" && method === "GET") {
       return { folders: await syncSubjectFoldersFromSchedule(targetDb, sid) };
     }
+    if (pathname === "/api/materials/files" && method === "POST") {
+      return await runSafeWrite(async () => {
+        try {
+          if (typeof FormData !== "undefined" && body instanceof FormData) {
+            const file = body.get("file");
+            if (!file) throw httpError(400, "No PDF file provided.");
+            const rawBytes = await readBlobBytes(file);
+            return await uploadMaterialFile(targetDb, {
+              subjectId: Number(body.get("subject_id")),
+              filename: file.name || "material.pdf",
+              rawBytes,
+              mimeType: file.type || "application/pdf",
+              kind: body.get("kind") || null,
+              title: body.get("title") || null,
+              semesterId: sid,
+            });
+          }
+          throw httpError(400, "Expected multipart FormData with PDF file.");
+        } catch (err) {
+          throw mapDomainError(err);
+        }
+      });
+    }
     if ((m = /^\/api\/materials\/files\/(\d+)\/link$/.exec(pathname)) && method === "POST") {
       return { file_id: Number(m[1]), view_url: "", download_url: "" };
     }
     if ((m = /^\/api\/materials\/files\/(\d+)$/.exec(pathname)) && method === "DELETE") {
-      const id = Number(m[1]);
-      await targetDb.material_files.delete(id);
-      return { deleted: true, id };
+      try {
+        return await deleteMaterialFile(targetDb, Number(m[1]));
+      } catch (err) {
+        throw mapDomainError(err, true);
+      }
+    }
+    if (pathname === "/api/documents/upload" && method === "POST") {
+      return await runSafeWrite(async () => {
+        try {
+          if (typeof FormData !== "undefined" && body instanceof FormData) {
+            const file = body.get("file");
+            if (!file) throw httpError(400, "No file provided.");
+            const rawBytes = await readBlobBytes(file);
+            return await ingestPdfDocument(targetDb, {
+              filename: file.name || "document.pdf",
+              rawBytes,
+              source: "webapp",
+              semesterId: sid,
+            });
+          }
+          throw httpError(400, "Expected multipart FormData.");
+        } catch (err) {
+          throw mapDomainError(err);
+        }
+      });
+    }
+
+    // Shareable group schedule export / multi-format import (JSON / ICS / CSV / PDF)
+    if (pathname === "/api/schedule/export" && method === "GET") {
+      return await exportShareableSchedule(targetDb, {
+        semesterId: sid,
+        groupLabel: qp.get("group") || "",
+        includeExams: qp.get("include_exams") !== "false",
+      });
+    }
+    if (pathname === "/api/schedule/import/preview" && method === "POST") {
+      try {
+        const input = await readScheduleInputFromPayload(body);
+        const parsed = await parseScheduleFile({ ...input, timeZone: tz });
+        return await previewScheduleImport(targetDb, parsed, { semesterId: sid });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/schedule/import/apply" && method === "POST") {
+      try {
+        if (!body || !body.preview) throw httpError(400, "Missing import preview.");
+        return await applyScheduleImport(targetDb, body.preview, {
+          selectedKeys: Array.isArray(body.selected_keys) ? body.selected_keys : null,
+          semesterId: sid,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
     }
 
     // History & Undo
@@ -887,33 +981,36 @@ export function createLocalApi(targetDb = defaultDb) {
       return await clearDemoData(targetDb, sid);
     }
 
-    // Backup export / restore / wipe (NEVER includes vault_keys)
-    if (pathname === "/api/backup/export" && method === "GET") {
-      const tables = {};
-      for (const tbl of BACKUP_TABLES) {
-        tables[tbl] = await targetDb[tbl].toArray();
+    // Backup export / preview / restore / reminder / wipe (NEVER includes vault_keys or API keys)
+    if (pathname === "/api/backup/reminder" && method === "GET") {
+      return await getBackupReminderStatus(targetDb);
+    }
+    if (pathname === "/api/backup/export" && (method === "GET" || method === "POST")) {
+      try {
+        return await exportBackupData(targetDb, {
+          password: method === "POST" ? body?.password ?? null : null,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
       }
-      return { format: "study-planner-s4-backup", version: 2, exported_at: nowIso(tz), tables };
+    }
+    if (pathname === "/api/backup/preview" && method === "POST") {
+      try {
+        const raw = body && typeof body === "object" && "backup" in body ? body.backup : body;
+        const password = body && typeof body === "object" && "password" in body ? body.password : null;
+        return await validateAndPreviewBackup(raw, { password });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
     }
     if (pathname === "/api/backup/restore" && method === "POST") {
-      if (!body || body.format !== "study-planner-s4-backup" || typeof body.tables !== "object") {
-        throw httpError(400, "Invalid backup file format.");
+      try {
+        const raw = body && typeof body === "object" && "backup" in body ? body.backup : body;
+        const password = body && typeof body === "object" && "password" in body ? body.password : null;
+        return await restoreBackupData(targetDb, raw, { password });
+      } catch (err) {
+        throw mapDomainError(err);
       }
-      return await runSafeWrite(async () => {
-        const counts = {};
-        const stores = BACKUP_TABLES.map((t) => targetDb[t]).concat([targetDb.idempotency_keys]);
-        await targetDb.transaction("rw", stores, async () => {
-          for (const tbl of BACKUP_TABLES) await targetDb[tbl].clear();
-          await targetDb.idempotency_keys.clear();
-          for (const tbl of BACKUP_TABLES) {
-            const rows = Array.isArray(body.tables[tbl]) ? body.tables[tbl] : [];
-            if (rows.length) await targetDb[tbl].bulkPut(rows);
-            counts[tbl] = rows.length;
-          }
-        });
-        await initDatabase(targetDb, { requestPersist: false });
-        return { restored: true, counts };
-      });
     }
     if (pathname === "/api/backup/wipe" && method === "POST") {
       const stores = BACKUP_TABLES.map((t) => targetDb[t]).concat([targetDb.idempotency_keys]);
@@ -929,12 +1026,9 @@ export function createLocalApi(targetDb = defaultDb) {
   }
 
   async function fetchMaterialBlob(fileId) {
-    const row = await targetDb.material_files.get(Number(fileId));
-    if (!row || !row.file_b64) throw httpError(404, "Material file not found.");
-    const binary = atob(row.file_b64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return new Blob([bytes], { type: row.mime_type || "application/pdf" });
+    const res = await getMaterialFileBlob(targetDb, fileId);
+    if (!res) throw httpError(404, "Material file not found.");
+    return res.blob;
   }
 
   return { request, fetchMaterialBlob, db: targetDb };

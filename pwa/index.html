@@ -1837,9 +1837,23 @@
             </div>
           </form>
 
+          <div class="card glass settings-card">
+            <h2 data-i18n="scheduleShareTitle">Расписание для группы (импорт и обмен)</h2>
+            <p class="tiny muted" style="margin-bottom:10px" data-i18n="scheduleShareDesc">Создайте чистый JSON-файл только с парами и экзаменами (без личных задач, оценок и ключей) или импортируйте JSON / ICS / CSV / PDF с предпросмотром изменений.</p>
+            <div class="btn-row" style="flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" id="btn-export-schedule" data-i18n="scheduleExportBtn">Экспорт расписания</button>
+              <label class="btn btn-ghost file-btn">
+                <span data-i18n="scheduleImportBtn">Импорт (JSON / ICS / CSV / PDF)</span>
+                <input type="file" id="schedule-import-input" accept=".json,.ics,.csv,.pdf" hidden />
+              </label>
+            </div>
+          </div>
+
           <div class="card glass settings-card settings-history-card">
             <h2 data-i18n="backupHistoryTitle">Резервная копия и история</h2>
-            <p class="tiny muted" style="margin-bottom:10px" data-i18n="backupNoKeysNote">Личные API-ключи никогда не попадают в резервную копию JSON.</p>
+            <p class="tiny muted" style="margin-bottom:6px" data-i18n="backupNoKeysNote">Личные API-ключи никогда не попадают в резервную копию JSON.</p>
+            <p class="tiny muted" style="margin-bottom:10px" data-i18n="backupStorageWarning">Данные хранятся локально в браузере: очистка данных сайта, удаление PWA или потеря устройства приведут к потере без резервной копии.</p>
+            <div id="backup-reminder-banner" class="warn-box hidden" style="margin-bottom:10px"></div>
             <div class="btn-row">
               <button class="btn btn-primary" id="btn-export-backup" data-i18n="exportJsonBtn">Экспорт JSON</button>
               <label class="btn btn-ghost file-btn">
