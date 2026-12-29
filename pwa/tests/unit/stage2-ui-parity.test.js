@@ -136,9 +136,12 @@ describe("Stage 2 PWA UI Parity & Offline Bootstrap", () => {
     expect(evCreated.event.title).toBe("TD Mathématiques");
 
     const today = await api.request("/api/today?target_date=2026-12-30");
-    expect(today.events.length).toBe(1);
+    // Stage 3 real Python-parity behavior: 1 TD + commute_to + commute_home + auto_plan 2h study block
+    expect(today.events.length).toBe(4);
+    expect(today.uni_classes.length).toBe(1);
+    expect(today.study_blocks.length).toBe(1);
     expect(today.regime.in_person_count).toBe(1);
-    expect(today.regime.leave_home_at).toBe("2026-12-30T09:20");
+    expect(today.regime.leave_home_at).toBe("2026-12-30T09:20+01:00");
 
     const week = await api.request("/api/week?target_date=2026-12-30");
     expect(week.days.length).toBe(7);

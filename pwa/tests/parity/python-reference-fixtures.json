@@ -1,0 +1,603 @@
+{
+  "time_utils": {
+    "fixed_now_iso": "2027-01-18T08:00+01:00",
+    "winter_iso": "2027-01-18T08:30+01:00",
+    "summer_iso": "2027-07-15T08:30+02:00",
+    "dst_spring_before": "2027-03-28T01:30+01:00",
+    "dst_spring_after": "2027-03-28T03:30+02:00",
+    "dst_fall_before": "2027-10-31T01:30+02:00",
+    "dst_fall_after": "2027-10-31T03:30+01:00",
+    "parse_utc_to_paris": "2027-07-15T14:00+02:00",
+    "week_bounds_2027_01_21": [
+      "2027-01-18",
+      "2027-01-24"
+    ],
+    "overlaps_true": true,
+    "overlaps_false_touch": false,
+    "quiet_wrap_late": true,
+    "quiet_wrap_early": true,
+    "quiet_wrap_day": false,
+    "ordinal_2027_01_18": 739999
+  },
+  "progress_parser": [
+    {
+      "input": "3 из 4",
+      "estimated_min": 60,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 75,
+        "completed_units": 3,
+        "total_units": 4,
+        "approx_remaining_min": 15,
+        "remaining_min": 15,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": "3 з 4",
+      "estimated_min": 60,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 75,
+        "completed_units": 3,
+        "total_units": 4,
+        "approx_remaining_min": 15,
+        "remaining_min": 15,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": "3/4",
+      "estimated_min": 60,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 75,
+        "completed_units": 3,
+        "total_units": 4,
+        "approx_remaining_min": 15,
+        "remaining_min": 15,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": "2 of 5",
+      "estimated_min": 50,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 40,
+        "completed_units": 2,
+        "total_units": 5,
+        "approx_remaining_min": 30,
+        "remaining_min": 30,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": "1 sur 3",
+      "estimated_min": 90,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 33,
+        "completed_units": 1,
+        "total_units": 3,
+        "approx_remaining_min": 60,
+        "remaining_min": 60,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": "75%",
+      "estimated_min": 60,
+      "manual_remaining_min": 22,
+      "expected": {
+        "progress_pct": 75,
+        "completed_units": null,
+        "total_units": null,
+        "approx_remaining_min": 15,
+        "remaining_min": 22,
+        "remaining_min_manual": 1
+      }
+    },
+    {
+      "input": 50,
+      "estimated_min": 45,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 50,
+        "completed_units": null,
+        "total_units": null,
+        "approx_remaining_min": 22,
+        "remaining_min": 22,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": 100,
+      "estimated_min": 60,
+      "manual_remaining_min": 10,
+      "expected": {
+        "progress_pct": 100,
+        "completed_units": null,
+        "total_units": null,
+        "approx_remaining_min": 0,
+        "remaining_min": 0,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": 0,
+      "estimated_min": 60,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 0,
+        "completed_units": null,
+        "total_units": null,
+        "approx_remaining_min": 60,
+        "remaining_min": 60,
+        "remaining_min_manual": 0
+      }
+    },
+    {
+      "input": "1/8",
+      "estimated_min": 50,
+      "manual_remaining_min": null,
+      "expected": {
+        "progress_pct": 12,
+        "completed_units": 1,
+        "total_units": 8,
+        "approx_remaining_min": 44,
+        "remaining_min": 44,
+        "remaining_min_manual": 0
+      }
+    }
+  ],
+  "seed_commute_exam": {
+    "seed": {
+      "already_seeded": false,
+      "monday": "2027-01-18",
+      "events_created": 16
+    },
+    "regimes": [
+      {
+        "date": "2027-01-18",
+        "is_early_morning": false,
+        "wake_time": "08:00",
+        "recommended_sleep_start": "23:15",
+        "evening_checkin_time": "22:30",
+        "quiet_start": "23:15",
+        "quiet_end": "07:15",
+        "first_class_start": "2027-01-18T10:45+01:00",
+        "last_class_end": "2027-01-18T16:00+01:00",
+        "leave_home_at": "2027-01-18T10:05+01:00",
+        "next_day_early_morning": true,
+        "in_person_count": 2
+      },
+      {
+        "date": "2027-01-19",
+        "is_early_morning": true,
+        "wake_time": "07:15",
+        "recommended_sleep_start": "00:00",
+        "evening_checkin_time": "23:00",
+        "quiet_start": "23:30",
+        "quiet_end": "08:00",
+        "first_class_start": "2027-01-19T08:30+01:00",
+        "last_class_end": "2027-01-19T16:00+01:00",
+        "leave_home_at": "2027-01-19T07:50+01:00",
+        "next_day_early_morning": false,
+        "in_person_count": 2
+      },
+      {
+        "date": "2027-01-20",
+        "is_early_morning": false,
+        "wake_time": "08:00",
+        "recommended_sleep_start": "00:00",
+        "evening_checkin_time": "23:00",
+        "quiet_start": "23:30",
+        "quiet_end": "08:00",
+        "first_class_start": "2027-01-20T10:45+01:00",
+        "last_class_end": "2027-01-20T12:45+01:00",
+        "leave_home_at": "2027-01-20T10:05+01:00",
+        "next_day_early_morning": false,
+        "in_person_count": 1
+      },
+      {
+        "date": "2027-01-21",
+        "is_early_morning": false,
+        "wake_time": "08:00",
+        "recommended_sleep_start": "23:15",
+        "evening_checkin_time": "22:30",
+        "quiet_start": "23:15",
+        "quiet_end": "07:15",
+        "first_class_start": "2027-01-21T10:45+01:00",
+        "last_class_end": "2027-01-21T18:00+01:00",
+        "leave_home_at": "2027-01-21T10:05+01:00",
+        "next_day_early_morning": true,
+        "in_person_count": 2
+      },
+      {
+        "date": "2027-01-22",
+        "is_early_morning": true,
+        "wake_time": "07:15",
+        "recommended_sleep_start": "00:00",
+        "evening_checkin_time": "23:00",
+        "quiet_start": "23:30",
+        "quiet_end": "08:00",
+        "first_class_start": "2027-01-22T08:30+01:00",
+        "last_class_end": "2027-01-22T12:45+01:00",
+        "leave_home_at": "2027-01-22T07:50+01:00",
+        "next_day_early_morning": false,
+        "in_person_count": 2
+      },
+      {
+        "date": "2027-01-23",
+        "is_early_morning": false,
+        "wake_time": "08:00",
+        "recommended_sleep_start": "00:00",
+        "evening_checkin_time": "23:00",
+        "quiet_start": "23:30",
+        "quiet_end": "08:00",
+        "first_class_start": null,
+        "last_class_end": null,
+        "leave_home_at": null,
+        "next_day_early_morning": false,
+        "in_person_count": 0
+      },
+      {
+        "date": "2027-01-24",
+        "is_early_morning": false,
+        "wake_time": "08:00",
+        "recommended_sleep_start": "00:00",
+        "evening_checkin_time": "23:00",
+        "quiet_start": "23:30",
+        "quiet_end": "08:00",
+        "first_class_start": null,
+        "last_class_end": null,
+        "leave_home_at": null,
+        "next_day_early_morning": false,
+        "in_person_count": 0
+      }
+    ],
+    "mon_commutes": [
+      {
+        "event_type": "commute_to",
+        "start_at": "2027-01-18T10:05+01:00",
+        "end_at": "2027-01-18T10:45+01:00"
+      },
+      {
+        "event_type": "commute_home",
+        "start_at": "2027-01-18T16:00+01:00",
+        "end_at": "2027-01-18T16:30+01:00"
+      }
+    ],
+    "exam_priorities": {
+      "reference_date": "2027-01-18",
+      "formula": "score = (100 / max(1, days_left)) × weight + 6 × weak_topics + min(20, 4 × open_debts)",
+      "items": [
+        {
+          "exam_id": 1,
+          "subject_id": 1,
+          "subject_name": "Électronique",
+          "ue_code": "UE Électronique",
+          "title": "Partiel Électronique (демо)",
+          "exam_at": "2027-01-27T09:00+01:00",
+          "room": "Amphi A",
+          "days_left": 9,
+          "weight_used": 2.0,
+          "weak_topics": [
+            "Quadripôles",
+            "Filtres RC"
+          ],
+          "open_debts": 2,
+          "priority_score": 42.2,
+          "in_exam_buffer": false,
+          "recommended_share_pct": 45,
+          "phase": "Топ-приоритет недели: практика без подсказок и annales",
+          "is_demo": true
+        },
+        {
+          "exam_id": 2,
+          "subject_id": 3,
+          "subject_name": "Mathématiques",
+          "ue_code": "UE Mathématiques",
+          "title": "Contrôle Mathématiques (демо)",
+          "exam_at": "2027-01-30T10:45+01:00",
+          "room": "C102",
+          "days_left": 12,
+          "weight_used": 1.5,
+          "weak_topics": [
+            "Séries de Fourier"
+          ],
+          "open_debts": 1,
+          "priority_score": 22.5,
+          "in_exam_buffer": false,
+          "recommended_share_pct": 45,
+          "phase": "Топ-приоритет недели: практика без подсказок и annales",
+          "is_demo": true
+        },
+        {
+          "exam_id": 3,
+          "subject_id": null,
+          "subject_name": "Colloque Chimie",
+          "ue_code": "",
+          "title": "Colloque Chimie",
+          "exam_at": "2027-01-29T14:00+01:00",
+          "room": "A1",
+          "days_left": 11,
+          "weight_used": 1.0,
+          "weak_topics": [],
+          "open_debts": 0,
+          "priority_score": 9.1,
+          "in_exam_buffer": false,
+          "recommended_share_pct": 45,
+          "phase": "Топ-приоритет недели: практика без подсказок и annales",
+          "is_demo": false
+        }
+      ],
+      "collisions": [
+        "Плотный график: «Partiel Électronique (демо)» (2027-01-27) и «Colloque Chimie» (2027-01-29) — всего 2 дн. между ними. Заранее перераспредели нагрузку.",
+        "Плотный график: «Colloque Chimie» (2027-01-29) и «Contrôle Mathématiques (демо)» (2027-01-30) — всего 1 дн. между ними. Заранее перераспредели нагрузку."
+      ],
+      "missing_data_notes": [
+        "Не задан официальный коэффициент для «Colloque Chimie» (временно 1.0)."
+      ]
+    },
+    "sunday_prog_demo": {
+      "sunday_date": "2027-01-24",
+      "active": true,
+      "reason": "scheduled",
+      "language": "Python",
+      "is_official_priority": true,
+      "start_at": "2027-01-24T14:00+01:00",
+      "end_at": "2027-01-24T16:00+01:00",
+      "other_load_min": 0
+    },
+    "digest_ru": "[Дарт Вейдер] Диспозиция на завтра (вт, 19.01):\n📚 Пар завтра: 3 (очных: 2)\n• 08:30–10:30 TD Mathématiques [ауд. C102]\n• 10:45–12:45 CM Chimie [Изучаю сам]\n• 14:00–16:00 TD Physique [ауд. P205]\n🚶 Выход: 07:50 (подъём 07:15)\n🌙 Ранняя пара! Отбой сегодня в 23:15, отметка в 22:30.\n📖 Блоки самоподготовки:\n• 17:30–18:30 Chimie: разобрать конспект CM до TD\n• 18:45–19:30 Mathématiques: практика без подсказок\n• 19:45–20:30 Python: практика (срок — пятница)\n📌 Что нужно сделать:\n• Разобрать конспект CM Chimie (~15 мин)\n• Mathématiques: 4 задачи из TD (~45 мин)\n• Python: сдать практику (~45 мин)\n⚠️ Незакрытые с прошлых дней (1):\n• Метод из TD и задача с ошибкой (~60 мин)\n\nЛиквидируй просроченные задачи и не опаздывай.",
+    "digest_uk": "[Мандалорець] План на завтра (вт, 19.01):\n📚 Пар завтра: 3 (очних: 2)\n• 08:30–10:30 TD Mathématiques [ауд. C102]\n• 10:45–12:45 CM Chimie [сам]\n• 14:00–16:00 TD Physique [ауд. P205]\n🚶 Вихід: 07:50 (підйом 07:15)\n🌙 Рання пара! Відбій сьогодні о 23:15, відмітка о 22:30.\n📖 Блоки самопідготовки:\n• 17:30–18:30 Chimie: разобрать конспект CM до TD\n• 18:45–19:30 Mathématiques: практика без подсказок\n• 19:45–20:30 Python: практика (срок — пятница)\n📌 Що потрібно зробити:\n• Разобрать конспект CM Chimie (~15 хв)\n• Mathématiques: 4 задачи из TD (~45 хв)\n• Python: сдать практику (~45 хв)\n⚠️ Незакриті з минулих днів (1):\n• Метод из TD и задача с ошибкой (~60 хв)\n\nВідпочинь перед вильотом. Такий шлях.",
+    "digest_fr": "[Gustave Eiffel] Plan de demain (mar 19.01) :\n📚 Cours demain : 3 (présentiel : 2)\n• 08:30–10:30 TD Mathématiques [salle C102]\n• 10:45–12:45 CM Chimie [perso]\n• 14:00–16:00 TD Physique [salle P205]\n🚶 Départ : 07:50 (réveil 07:15)\n🌙 Cours tôt ! Coucher ce soir à 23:15, bilan à 22:30.\n📖 Blocs d'étude :\n• 17:30–18:30 Chimie: разобрать конспект CM до TD\n• 18:45–19:30 Mathématiques: практика без подсказок\n• 19:45–20:30 Python: практика (срок — пятница)\n📌 À faire :\n• Разобрать конспект CM Chimie (~15 min)\n• Mathématiques: 4 задачи из TD (~45 min)\n• Python: сдать практику (~45 min)\n⚠️ En retard (1) :\n• Метод из TD и задача с ошибкой (~60 min)\n\nCourage, mon ami ! Votre charpente est prête.",
+    "quotes": {
+      "vader:ru": "Сила на стороне тех, кто разбирает TD заранее, а не в ночь перед экзаменом.",
+      "vader:uk": "Один закритий блок зараз — спокій і повний контроль увечері.",
+      "vader:fr": "Un bloc achevé maintenant garantit un contrôle total ce soir.",
+      "chewie:ru": "Ууу-ррр! Не переживай из-за сложных задач — разберём по винтику, как движок «Сокола»!",
+      "chewie:uk": "Ррр-арр! Помилився? Нічого — головне, що йдемо вперед!",
+      "chewie:fr": "Rrr-arr ! Une erreur au brouillon ? Pas grave, on lâche rien !",
+      "eiffel_bot:ru": "Параметр дня: регулярность. Разбейте сложную задачу на подшаги и закройте первый.",
+      "eiffel_bot:uk": "Баланс енергії: працюйте за таймером і вчасно відпочивайте.",
+      "eiffel_bot:fr": "Équilibre énergétique : respecte le minuteur et préserve tes temps de repos.",
+      "eiffel:ru": "Courage, mon ami! Даже самая высокая башня начинается с первой заклёпки — начните блок.",
+      "eiffel:uk": "Кожне закрите TD сьогодні — ще один стійкий ярус вашої впевненості.",
+      "eiffel:fr": "Chaque TD achevé ajoute un étage solide à votre confiance pour l'examen.",
+      "mando:ru": "Тишина, фокус и чистый стол. (Грогу кивает из люльки.) Таков путь.",
+      "mando:uk": "У важкий день вистачить одного головного блоку. Такий шлях.",
+      "mando:fr": "Dans une journée dure, un seul bloc clé suffit. Telle est la voie.",
+      "boba:ru": "Никакой суеты, только точное исполнение. Один закрытый контракт возвращает свободный вечер.",
+      "boba:uk": "Чиста робота — це регулярність. Працюй рівно, відпочивай вчасно.",
+      "boba:fr": "Un travail propre repose sur la régularité. Garde ton rythme.",
+      "knight:ru": "Дорога длинная, так что берись за главный лист спокойно и без суеты.",
+      "knight:uk": "Дорога довга, берися за головний лист спокійно і без метушні.",
+      "knight:fr": "La route est longue — avance sur ta tâche principale avec calme.",
+      "plague:ru": "Симптом промедления лечится немедленным стартом.",
+      "plague:uk": "Симптом зволікання лікується стартом прямо зараз.",
+      "plague:fr": "Consulte le grimoire et ferme la tâche critique."
+    }
+  },
+  "grades": {
+    "summary": {
+      "overall_average_20": 13.89,
+      "overall_arithmetic_20": 12.66,
+      "uses_subject_coefficients": true,
+      "annual_average_20": 13.7,
+      "annual_arithmetic_20": 13.08,
+      "annual_year_label": "L2",
+      "annual_semesters": [
+        {
+          "id": 1,
+          "code": "S4",
+          "title": "L2 Physique-Chimie · S4",
+          "average_20": 13.89,
+          "arithmetic_20": 12.66,
+          "grade_count": 3,
+          "source": "grades"
+        },
+        {
+          "id": 2,
+          "code": "S3",
+          "title": "L2 S3",
+          "average_20": 13.5,
+          "arithmetic_20": 13.5,
+          "grade_count": 0,
+          "source": "final_grade"
+        }
+      ],
+      "total_grades": 3,
+      "total_subjects": 2,
+      "target_min": 14.0,
+      "target_max": 16.0,
+      "pass_threshold": 10.0,
+      "delta_to_14": 0.11,
+      "delta_to_16": 2.11,
+      "best_subject": {
+        "subject_name": "Physique",
+        "average_20": 16.33
+      },
+      "lowest_subject": {
+        "subject_name": "Chimie",
+        "average_20": 9.0
+      },
+      "below_pass_count": 1
+    },
+    "subjects": [
+      {
+        "subject_name": "Chimie",
+        "subject_coefficient": 1.0,
+        "average_20": 9.0,
+        "arithmetic_20": 9.0,
+        "trend_delta": null,
+        "status": "risk"
+      },
+      {
+        "subject_name": "Physique",
+        "subject_coefficient": 2.0,
+        "average_20": 16.33,
+        "arithmetic_20": 16.0,
+        "trend_delta": 2.0,
+        "status": "target"
+      }
+    ]
+  },
+  "sunday_programming": {
+    "scheduled": {
+      "active": true,
+      "reason": "scheduled",
+      "language": "Python",
+      "is_official_priority": true,
+      "start_at": "2027-01-24T14:00+01:00",
+      "end_at": "2027-01-24T16:00+01:00"
+    },
+    "overloaded": {
+      "active": false,
+      "reason": "load_gte_4h",
+      "other_load_min": 240
+    },
+    "disabled": {
+      "active": false,
+      "reason": "disabled"
+    }
+  },
+  "events_undo": {
+    "conflicts_on_cm_self_study": 0,
+    "conflicts_on_td_in_person": 1,
+    "room_move_in_place": true,
+    "room_move_room": "C301",
+    "time_move_old_status": "moved_from",
+    "time_move_new_start": "2027-01-20T14:00+01:00",
+    "task_relinked_to_new": true,
+    "task_restored_to_old": true,
+    "task_unlinked_on_delete": true,
+    "task_relinked_on_delete_undo": true
+  },
+  "auto_plan": {
+    "base_created_count": 2,
+    "focus_created_count": 1,
+    "skipped_count": 1,
+    "planned_blocks": [
+      {
+        "title": "Électronique: доп. подготовка",
+        "event_type": "self_study",
+        "start_at": "2027-01-18T09:00+01:00",
+        "end_at": "2027-01-18T10:30+01:00"
+      },
+      {
+        "title": "Électronique: разбор конспекта CM",
+        "event_type": "self_study",
+        "start_at": "2027-01-18T10:45+01:00",
+        "end_at": "2027-01-18T12:45+01:00"
+      },
+      {
+        "title": "Électronique: практика после TD",
+        "event_type": "review",
+        "start_at": "2027-01-20T14:30+01:00",
+        "end_at": "2027-01-20T16:30+01:00"
+      }
+    ],
+    "heal_pass_a": {
+      "merged_groups": 1,
+      "healed_groups": 0,
+      "removed_events": 1,
+      "removed_tasks": 1
+    },
+    "merged_events": [
+      {
+        "start_at": "2027-01-19T14:00+01:00",
+        "end_at": "2027-01-19T16:00+01:00"
+      }
+    ]
+  },
+  "checkin": {
+    "progress_1_of_3": {
+      "pct": 33,
+      "rem": 60
+    },
+    "total_remaining_min": 180,
+    "proposals": [
+      {
+        "title": "Task A",
+        "duration_min": 60,
+        "proposed_start": "2027-01-19T09:00+01:00",
+        "proposed_end": "2027-01-19T10:00+01:00",
+        "placement": "before_deadline"
+      },
+      {
+        "title": "Task B",
+        "duration_min": 120,
+        "proposed_start": "2027-01-24T10:00+01:00",
+        "proposed_end": "2027-01-24T12:00+01:00",
+        "placement": "sunday_reserve"
+      }
+    ],
+    "minimum_day_suggested_min": 30,
+    "confirm_moved_count": 2,
+    "confirm_replay": true,
+    "release_reserve_freed": true,
+    "sick_moved_blocks": 1,
+    "sick_moved_start": "2027-01-22T09:00+01:00",
+    "sick_replay": true
+  },
+  "vacation": {
+    "days_filled": 7,
+    "skipped_sundays": 1,
+    "created_count": 42,
+    "day1_blocks": [
+      {
+        "title": "Каникулы · Optique: подготовка",
+        "start_at": "2027-02-01T09:30+01:00",
+        "end_at": "2027-02-01T10:30+01:00"
+      },
+      {
+        "title": "Каникулы · Optique: подготовка",
+        "start_at": "2027-02-01T10:45+01:00",
+        "end_at": "2027-02-01T11:45+01:00"
+      },
+      {
+        "title": "Каникулы · Optique: подготовка",
+        "start_at": "2027-02-01T12:00+01:00",
+        "end_at": "2027-02-01T13:00+01:00"
+      },
+      {
+        "title": "Каникулы · Chimie: подготовка",
+        "start_at": "2027-02-01T14:00+01:00",
+        "end_at": "2027-02-01T15:00+01:00"
+      },
+      {
+        "title": "Каникулы · Optique: подготовка",
+        "start_at": "2027-02-01T15:15+01:00",
+        "end_at": "2027-02-01T16:15+01:00"
+      },
+      {
+        "title": "Каникулы · Optique: подготовка",
+        "start_at": "2027-02-01T16:30+01:00",
+        "end_at": "2027-02-01T17:30+01:00"
+      }
+    ]
+  },
+  "subject_matcher": {
+    "extracted": {
+      "CM Électronique (EG A)": "Électronique",
+      "TD 2 Mathématiques - S4": "Mathématiques",
+      "TP de Physique (TP B)": "de Physique",
+      "Partiel 1 : Chimie organique": "Chimie organique",
+      "Examen": ""
+    },
+    "kinds": {
+      "Partiel_1.pdf": "Partiel",
+      "TD10.pdf": "TD",
+      "Annales_2025.pdf": "Annales"
+    },
+    "sorted_order": [
+      "Examen 2025",
+      "Partiel 1",
+      "TD 2",
+      "TD 10"
+    ]
+  }
+}

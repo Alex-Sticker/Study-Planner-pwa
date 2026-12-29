@@ -20,8 +20,14 @@
   - [x] Портовано `index.html`, `styles.css`, `pwa.css`, `src/ui/app.js` (0 Telegram-посилань, 0 raw `fetch()`)
   - [x] Додано повний словник `src/ui/i18nEn.js` (413/413 ключів збігаються з `ru`/`uk`/`fr`) + англійські фрази маскотів
   - [x] Пройдено `npm.cmd test` (5/5) та `npm.cmd run build` (чиста збірка `pwa/dist`)
-- [ ] **Етап 3: Повна база IndexedDB, міграції та 1:1 порт усіх алгоритмів Python + порівняльні тести** *(наступний крок)*
-- [ ] **Етап 4: Локальні PDF (Web Worker), імпорт розкладів з дублікатами/diff, бекапи (JSON + опційне шифрування)**
+- [x] **Етап 3: Повна база IndexedDB, міграції та 1:1 порт усіх алгоритмів Python + порівняльні тести**
+  - [x] Реалізовано `src/domain/timeUtils.js` (`Europe/Paris` + будь-який IANA TZ, EU DST, `roundHalfToEven`, ін'єкція годинника)
+  - [x] Додано Dexie v2 міграцію в `src/db/database.js` (rainbow palette → `DEFAULT_PALETTE`, `tp`, відсутні колонки, валідація `updateSettings`, `idempotency_keys`) і `src/db/storageHealth.js` (`StorageQuotaError`, `runSafeWrite`, `checkDatabaseIntegrity`)
+  - [x] Перенесено 1:1 усі 16 детермінованих модулів у `src/domain/`: `semesters`, `personaVoice`, `motivation`, `commute`, `progressParser`, `examPriority`, `grades`, `subjectMatcher`, `sundayProgramming`, `digest`, `reminders`, `events`, `checkin`, `autoPlan`, `vacation`, `seedDemo`
+  - [x] Перепідключено `src/localApi.js` до `src/domain/*`, у `src/main.js` додано `checkDatabaseIntegrity` та `consolidateFragmentedAutoPlanBlocks` при запуску
+  - [x] Згенеровано еталонні фікстури `pwa/tests/parity/python-reference-fixtures.json` через `pwa/scripts/generate_parity_fixtures.py` (з `reference/app/*` тільки читання + `httpx` stub)
+  - [x] Пройдено `npm.cmd test`: 22/22 passed (`stage2-ui-parity` 5, `stage3-db-migrations-dst` 7, `python-vs-js` 10), `npm.cmd run build` (exit 0, 0 витоків `telegram`)
+- [ ] **Етап 4: Локальні PDF (Web Worker), імпорт розкладів з дублікатами/diff, бекапи (JSON + опційне шифрування)** *(наступний крок)*
 - [ ] **Етап 5: BYOK AI (перевірка CORS/ToS, `AIProvider`, Session Only + AES-256-GCM, згода, Undo)**
 - [ ] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E**
 - [ ] **Етап 7: Cloudflare Pages конфіг, 15 документів, безпека, фінальний аудит (`READY_FOR_OWNER_TESTING`)**
