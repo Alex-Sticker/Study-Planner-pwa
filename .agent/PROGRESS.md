@@ -11,8 +11,16 @@
   - [x] Підготовлено архітектурний план у `.agent/MASTER_PLAN.md`
   - [x] Завершити встановлення Node.js LTS (`winget`) і перевірити версії (`v26.15.1`, через `npm.cmd`)
   - [x] Локальний Git-коміт Етапу 1
-- [ ] **Етап 2: Каркас `pwa/`, UI, 4 теми, 4 мови (`ru`/`uk`/`fr`/`en`), платформений адаптер** *(у роботі)*
-- [ ] **Етап 3: Повна база IndexedDB, міграції та 1:1 порт усіх алгоритмів Python + порівняльні тести**
+- [x] **Етап 2: Каркас `pwa/`, UI, 4 теми, 4 мови (`ru`/`uk`/`fr`/`en`), платформений адаптер**
+  - [x] Ініціалізовано `pwa/` (Vite 6.4.6 + Dexie 4 + Vitest 2 + pdfjs-dist + fake-indexeddb + jsdom)
+  - [x] Скопійовано 4 маскот-скрипти у `pwa/public/vendor/` без змін у `reference/`
+  - [x] Згенеровано PNG-іконки (`192`, `512`, `maskable-192`, `maskable-512`, `apple-touch-icon`) + `manifest.webmanifest`
+  - [x] Реалізовано `src/platform/adapter.js` (safe-area, theme-color, vibrate, offline pill, `detectInitialLang`, Blob download)
+  - [x] Реалізовано базовий `src/db/database.js` (16 таблиць + `vault_keys` + `app_meta`) і `src/localApi.js`
+  - [x] Портовано `index.html`, `styles.css`, `pwa.css`, `src/ui/app.js` (0 Telegram-посилань, 0 raw `fetch()`)
+  - [x] Додано повний словник `src/ui/i18nEn.js` (413/413 ключів збігаються з `ru`/`uk`/`fr`) + англійські фрази маскотів
+  - [x] Пройдено `npm.cmd test` (5/5) та `npm.cmd run build` (чиста збірка `pwa/dist`)
+- [ ] **Етап 3: Повна база IndexedDB, міграції та 1:1 порт усіх алгоритмів Python + порівняльні тести** *(наступний крок)*
 - [ ] **Етап 4: Локальні PDF (Web Worker), імпорт розкладів з дублікатами/diff, бекапи (JSON + опційне шифрування)**
 - [ ] **Етап 5: BYOK AI (перевірка CORS/ToS, `AIProvider`, Session Only + AES-256-GCM, згода, Undo)**
 - [ ] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E**
