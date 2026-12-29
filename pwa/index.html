@@ -1689,8 +1689,10 @@
                 </div>
                 <span class="badge" id="settings-ai-status-pill">Нет ключа · ИИ выкл.</span>
               </div>
-              <div class="settings-ai-bar">
+              <div class="settings-ai-bar" style="flex-wrap:wrap;gap:8px">
                 <button class="btn btn-primary" data-profile type="button" data-i18n="setAiConnectBtn">⚙ Подключить / настроить API-ключ</button>
+                <button class="btn btn-ghost hidden" id="btn-settings-ai-unlock" type="button" data-i18n="profileUnlockBtn">Разблокировать</button>
+                <button class="chip-btn" id="btn-settings-ai-revoke-consent" type="button" data-i18n="profileConsentRevokeBtn">Сбросить согласие ИИ</button>
               </div>
               <div class="form-grid settings-grid">
                 <label><span data-i18n="lblAiModel">Активная модель</span><input class="input" name="ai_model" type="text" data-i18n-placeholder="aiModelNotConnected" placeholder="не подключена" readonly /></label>
@@ -1920,6 +1922,18 @@
     <div class="card-row"><h2 data-i18n="profileDialogTitle">ИИ · личный API-ключ</h2><button class="chip-btn" id="profile-close" data-i18n-aria="closeAria" aria-label="Закрыть">✕</button></div>
     <fieldset>
       <span id="profile-summary" class="profile-summary-pill"></span>
+      <div id="profile-unlock-wrap" class="ai-unlock-box hidden">
+        <b data-i18n="profileUnlockTitle">Зашифрованный ключ заблокирован</b>
+        <input class="input" type="password" id="profile-unlock-password" autocomplete="current-password" data-i18n-placeholder="profileUnlockPassPh" placeholder="Введите пароль хранилища" />
+        <div class="studio-row">
+          <button type="button" class="btn btn-sm btn-primary" id="profile-unlock-btn" data-i18n="profileUnlockBtn">Разблокировать</button>
+          <button type="button" class="chip-btn" id="profile-reset-vault-btn" data-i18n="profileResetVaultBtn">Забыли пароль? Сбросить</button>
+        </div>
+      </div>
+      <label class="ai-inline-check" id="profile-enabled-wrap" hidden>
+        <input type="checkbox" id="profile-ai-enabled" checked />
+        <span data-i18n="profileAiEnabledLbl">ИИ-ассистент включён</span>
+      </label>
       <label><span data-i18n="profileProviderLbl">Провайдер ИИ</span>
         <select class="input" id="profile-provider">
           <option value="auto" data-i18n="provAuto">Автоопределение по ключу</option>
@@ -1930,18 +1944,52 @@
           <option value="custom" data-i18n="provCustom">Другой (OpenAI-совместимый)</option>
         </select>
       </label>
+      <small id="profile-cors-note" class="ai-cors-note"></small>
       <label id="profile-baseurl-wrap" hidden>Base URL (OpenAI API)
         <input class="input" type="url" id="profile-baseurl" placeholder="https://openrouter.ai/api/v1" spellcheck="false" />
       </label>
       <label><span data-i18n="profileKeyLbl">Личный API-ключ</span><input class="input" type="password" id="private-key" autocomplete="new-password" spellcheck="false" maxlength="512" data-i18n-placeholder="profileKeyPh" placeholder="Вставьте API-ключ (AIza…, sk-…, sk-ant-…)"></label>
-      <div class="studio-row"><button class="chip-btn" id="profile-test">Проверить</button><button class="chip-btn" id="profile-delete" data-i18n="profileDeleteBtn">Удалить ключ</button></div>
+      <div class="studio-row">
+        <button type="button" class="chip-btn" id="profile-test" data-i18n="profileTestBtn">Проверить</button>
+        <button type="button" class="chip-btn hidden" id="profile-lock-btn" data-i18n="profileLockBtn">Заблокировать</button>
+        <button type="button" class="chip-btn" id="profile-delete" data-i18n="profileDeleteBtn">Удалить ключ</button>
+      </div>
+      <label><span data-i18n="profileStorageModeLbl">Режим хранения ключа</span>
+        <select class="input" id="profile-storage-mode">
+          <option value="session" data-i18n="profileModeSession">Только текущая сессия (RAM, по умолчанию)</option>
+          <option value="encrypted" data-i18n="profileModeEncrypted">Зашифрованное локальное хранение (AES-256-GCM)</option>
+        </select>
+      </label>
+      <div id="profile-vault-password-wrap" hidden>
+        <label><span data-i18n="profileVaultPassLbl">Пароль защиты ключа (мин. 6 символов)</span>
+          <input class="input" type="password" id="profile-vault-password" autocomplete="new-password" data-i18n-placeholder="profileVaultPassPh" placeholder="Придумайте пароль для расшифровки при запуске" />
+        </label>
+        <label><span data-i18n="profileIdleLockLbl">Автоблокировка при бездействии</span>
+          <select class="input" id="profile-idle-lock">
+            <option value="5">5 min</option>
+            <option value="15" selected>15 min</option>
+            <option value="30">30 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </label>
+        <small id="profile-security-warn" class="ai-security-warn" data-i18n="profileSecurityWarn">Локальное шифрование защищает ключ в IndexedDB от простого чтения, но НЕ защищает от вредоносного JavaScript (XSS) или компрометации устройства. Пароль нигде не сохраняется.</small>
+      </div>
       <label><span data-i18n="profileModelLbl">Модель</span><select class="input" id="profile-model"></select></label>
       <label id="profile-custom-model-wrap" hidden><span data-i18n="profileCustomModelLbl">Своё имя модели (необязательно)</span>
         <input class="input" type="text" id="profile-custom-model" data-i18n-placeholder="profileCustomModelPh" placeholder="например, deepseek/deepseek-chat" spellcheck="false" />
       </label>
       <label><span data-i18n="profileLevelLbl">Глубина размышления</span><select class="input" id="profile-level"></select></label>
+      <label class="ai-inline-check">
+        <input type="checkbox" id="profile-chat-history-toggle" />
+        <span data-i18n="profileHistoryOptInLbl">Сохранять историю ИИ-чата локально</span>
+      </label>
+      <div class="studio-row">
+        <button type="button" class="chip-btn" id="profile-clear-chat-btn" data-i18n="profileClearChatBtn">Очистить историю чата</button>
+        <button type="button" class="chip-btn" id="profile-revoke-consent-btn" data-i18n="profileConsentRevokeBtn">Сбросить согласие ИИ</button>
+      </div>
+      <small id="profile-cost-note" class="ai-cost-note" data-i18n="profileCostNote">Запросы оплачиваются напрямую по вашей квоте у выбранного провайдера ИИ. Владелец приложения не получает ключи и не оплачивает запросы.</small>
       <small id="profile-note" role="status"></small>
-      <button class="btn btn-primary" id="profile-save" data-i18n="profileSaveBtn">Сохранить и включить ИИ</button>
+      <button type="button" class="btn btn-primary" id="profile-save" data-i18n="profileSaveBtn">Сохранить и включить ИИ</button>
     </fieldset>
   </dialog>
   <dialog id="scenes" class="studio">

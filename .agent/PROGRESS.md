@@ -33,6 +33,13 @@
   - [x] Реалізовано `src/security/cryptoBackup.js` (AES-256-GCM + PBKDF2-SHA256 310k + випадкові сіль/IV) та `src/importExport/backup.js` (JSON v3, очищення секретних ключів, виключення `vault_keys`, прев'ю, нагадування про бекап)
   - [x] Підключено endpoints у `src/localApi.js` і додано UI в Settings (`index.html`, `src/ui/app.js`, `src/ui/i18nEn.js` із точним паритетом ключів `ru`/`uk`/`fr`/`en`)
   - [x] Пройдено `npm.cmd test`: 27/27 passed (`stage4-pdf-import-backup` 5/5) та `npm.cmd run build` (exit 0, worker-бандл згенеровано)
-- [ ] **Етап 5: BYOK AI (перевірка CORS/ToS, `AIProvider`, Session Only + AES-256-GCM, згода, Undo)** *(наступний крок)*
-- [ ] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E**
+- [x] **Етап 5: BYOK AI (перевірка CORS/ToS, `AIProvider`, Session Only + AES-256-GCM, згода, Undo)**
+  - [x] Реалізовано `src/security/keyVault.js` (режим `session` у RAM за замовчуванням + опційний `encrypted` AES-256-GCM / PBKDF2-SHA256 310k + випадкові сіль/IV + автоблокування при бездіяльності + скидання + `redactSecrets`)
+  - [x] Реалізовано `src/ai/providers.js` (єдиний `AIProvider`: Google Gemini лише через `x-goog-api-key` без URL-ключа, Anthropic з `anthropic-dangerous-direct-browser-access`, OpenAI із застереженням, DeepSeek чесно позначено `cors_restricted`, Custom OpenAI-compatible з SSRF-перевіркою, `cache: "no-store"`)
+  - [x] Реалізовано `src/ai/budgetGuard.js` (ціни 1:1 із `ai_guard.py`, ліміти USD/запити, офлайн-статус, згода `ai_consent_v1`)
+  - [x] Реалізовано `src/ai/proposals.js` (розгортання ISO-тижнів, офлайн-парсер, валідація дій і дат, `findConflicts`, прапори масових/деструктивних змін, атомарний 1-click Undo)
+  - [x] Реалізовано `src/ai/chatEngine.js` (мінімальний контекст без `vault_keys`/PDF, opt-in вибір матеріалів, 8 персон, `settings_patch` whitelist, `parseScheduleInput`, `transcribeAudioInput`)
+  - [x] Підключено endpoints у `src/localApi.js` і розширено UI (`#ai-dialog`, Settings, модалка згоди, Undo, конфлікти, opt-in історія чату, паритет `ru`/`uk`/`fr`/`en`)
+  - [x] Пройдено `npm.cmd test`: **34/34 passed** (`5 passed (5)`), `npm.cmd run build` (exit 0, `6.45s`), скан `pwa/dist/` (0 секретів, 0 `.map`, 0 Telegram SDK)
+- [ ] **Етап 6: PWA (Service Worker, офлайн, оновлення), 7-кроковий onboarding, експорт `.ics`, Playwright E2E** *(наступний крок)*
 - [ ] **Етап 7: Cloudflare Pages конфіг, 15 документів, безпека, фінальний аудит (`READY_FOR_OWNER_TESTING`)**

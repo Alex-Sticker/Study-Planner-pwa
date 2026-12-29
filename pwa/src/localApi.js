@@ -67,6 +67,21 @@ import {
   validateAndPreviewBackup,
 } from "./importExport/backup.js";
 import {
+  getAiBudgetStatus,
+  getAiConsent,
+  recordAiConsent,
+  revokeAiConsent,
+} from "./ai/budgetGuard.js";
+import { parseScheduleInput, runAiChat, transcribeAudioInput } from "./ai/chatEngine.js";
+import { applyProposal, listProposals, rejectProposal } from "./ai/proposals.js";
+import {
+  detectProviderFromKey,
+  getAIProvider,
+  getFallbackModelsForProvider,
+  listProviderSpecs,
+} from "./ai/providers.js";
+import { createKeyVault, defaultKeyVault, redactSecrets } from "./security/keyVault.js";
+import {
   applyScheduleImport,
   exportShareableSchedule,
   parseScheduleFile,
@@ -102,51 +117,50 @@ function mapDomainError(err, notFoundHint = false) {
   return httpError(isNotFound ? 404 : 400, msg);
 }
 
-export function createLocalApi(targetDb = defaultDb) {
+export function createLocalApi(targetDb = defaultDb, options = {}) {
+  const vault = options.keyVault || (targetDb === defaultDb ? defaultKeyVault : createKeyVault(targetDb));
+  const fetchImpl = options.fetchImpl || null;
+  const CHAT_HISTORY_META_KEY = "ai_chat_history_enabled";
+
+  async function isChatHistoryEnabled() {
+    try {
+      const row = await targetDb.app_meta.get(CHAT_HISTORY_META_KEY);
+      return Boolean(row && row.value === true);
+    } catch {
+      return false;
+    }
+  }
+
   async function getAiStatus() {
-    const s = await getSettings(targetDb);
-    const today = nowDate(s.timezone);
-    const reqToday = s.ai_requests_date === today ? Number(s.ai_requests_today || 0) : 0;
-    const budget = Number(s.ai_monthly_budget_usd || 0);
-    const spent = Number(s.ai_spent_usd || 0);
-    return {
-      ai_enabled: false,
-      has_api_key: false,
-      needs_api_key: true,
-      provider: "",
-      provider_label: "",
-      model: "",
-      thinking_level: s.ai_thinking_level || "LOW",
-      monthly_budget_usd: budget,
-      spent_usd: Number(spent.toFixed(6)),
-      remaining_usd: Math.max(0, Number((budget - spent).toFixed(6))),
-      used_pct: budget > 0 ? Number(((spent / budget) * 100).toFixed(1)) : 100,
-      daily_request_cap: Math.max(0, Number(s.ai_daily_request_cap || 0)),
-      requests_today: reqToday,
-      warning: budget > 0 && spent / budget >= 0.8,
-      note: "BYOK AI will be connected in Stage 5. All local planning works offline without a key.",
-    };
+    return getAiBudgetStatus(targetDb, vault);
   }
 
   async function getChatProfile() {
-    const s = await getSettings(targetDb);
+    const [s, v, histEnabled] = await Promise.all([
+      getSettings(targetDb),
+      vault.getPublicStatus(),
+      isChatHistoryEnabled(),
+    ]);
     return {
-      personal: false,
-      available: false,
-      needs_api_key: true,
+      personal: v.personal,
+      available: v.available,
+      needs_api_key: !v.personal,
+      locked: v.locked,
+      unlocked: v.unlocked,
+      corrupted: v.corrupted,
+      has_stored_vault: v.has_stored_vault,
+      storage_mode: v.storage_mode,
+      idle_lock_min: v.idle_lock_min,
+      ai_user_enabled: v.ai_user_enabled,
+      chat_history_enabled: histEnabled,
       demo: false,
-      provider: "",
-      provider_label: "",
-      base_url: "",
-      model: "",
-      level: s.ai_thinking_level || "LOW",
-      models: {},
-      providers: [
-        { id: "google", label: "Google Gemini" },
-        { id: "openai", label: "OpenAI" },
-        { id: "deepseek", label: "DeepSeek" },
-        { id: "custom", label: "OpenAI-compatible" },
-      ],
+      provider: v.provider || "",
+      provider_label: v.provider_label || "",
+      base_url: v.base_url || "",
+      model: v.model || "",
+      level: v.level || s.ai_thinking_level || "LOW",
+      models: v.models || {},
+      providers: listProviderSpecs(),
     };
   }
 
@@ -941,30 +955,289 @@ export function createLocalApi(targetDb = defaultDb) {
       });
     }
 
-    // Proposals / AI / Motivation / Digest
+    // Proposals / AI BYOK / Consent / Motivation / Digest
     if (pathname === "/api/proposals" && method === "GET") {
-      const status = qp.get("status");
-      let rows = await targetDb.pending_proposals.where("semester_id").equals(sid).toArray();
-      if (status) rows = rows.filter((p) => p.status === status);
-      return { proposals: rows.reverse() };
+      const rawStatus = qp.get("status");
+      const status = rawStatus === null ? "pending" : rawStatus || null;
+      return { proposals: await listProposals(targetDb, sid, status) };
+    }
+    if ((m = /^\/api\/proposals\/(\d+)\/apply$/.exec(pathname)) && method === "POST") {
+      return await runSafeWrite(async () => {
+        try {
+          return await applyProposal(targetDb, Number(m[1]));
+        } catch (err) {
+          throw mapDomainError(err);
+        }
+      });
+    }
+    if ((m = /^\/api\/proposals\/(\d+)\/reject$/.exec(pathname)) && method === "POST") {
+      return await runSafeWrite(async () => {
+        try {
+          return await rejectProposal(targetDb, Number(m[1]));
+        } catch (err) {
+          throw mapDomainError(err);
+        }
+      });
     }
     if (pathname === "/api/ai/status" && method === "GET") {
       return {
         status: await getAiStatus(),
         recent_usage: await targetDb.ai_usage_log.orderBy("id").reverse().limit(15).toArray(),
+        consent: await getAiConsent(targetDb),
       };
     }
-    if (pathname === "/api/chat-profile" && (method === "GET" || method === "POST")) {
+    if (pathname === "/api/ai/consent" && method === "GET") {
+      return await getAiConsent(targetDb);
+    }
+    if (pathname === "/api/ai/consent" && method === "POST") {
+      try {
+        if (body?.revoke) {
+          return { consent: await revokeAiConsent(targetDb), revoked: true };
+        }
+        const consent = await recordAiConsent(targetDb, {
+          providerKey: String(body?.provider_key || ""),
+          host: String(body?.host || ""),
+        });
+        return { consent, accepted: true };
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/chat-profile" && method === "GET") {
       return await getChatProfile();
     }
+    if (pathname === "/api/chat-profile" && method === "POST") {
+      try {
+        const action = String(body?.action || "").toLowerCase();
+        if (action === "delete" || action === "reset_vault") {
+          await vault.deleteKey();
+          return await getChatProfile();
+        }
+        if (action === "lock") {
+          vault.lock();
+          return await getChatProfile();
+        }
+        if (action === "unlock") {
+          await vault.unlockEncrypted(String(body?.password || ""));
+          return await getChatProfile();
+        }
+        if (action === "toggle_enabled") {
+          await vault.setAiUserEnabled(Boolean(body?.enabled));
+          return await getChatProfile();
+        }
+        if (action === "toggle_history") {
+          await targetDb.app_meta.put({
+            key: CHAT_HISTORY_META_KEY,
+            value: Boolean(body?.enabled),
+            updated_at: nowIso(tz),
+          });
+          return await getChatProfile();
+        }
+        if (action === "check") {
+          const active = vault.getActiveSecret();
+          const rawKey = String(body?.key || "").trim() || active?.apiKey || "";
+          if (!rawKey) throw httpError(400, "Enter your API key first.");
+          const { provider: resolvedProv, baseUrl: resolvedBase } = detectProviderFromKey(
+            rawKey,
+            body?.provider || active?.provider || "auto",
+            body?.base_url || active?.baseUrl || ""
+          );
+          const adapter = getAIProvider(resolvedProv, { baseUrl: resolvedBase, fetchImpl });
+          const models = await adapter.discoverModels(rawKey, { signal: opts.signal || null });
+          const modelNames = Object.keys(models);
+          const curModel = modelNames.includes(body?.model) ? body.model : modelNames[0] || "";
+          const lvls = (curModel && models[curModel]) || ["OFF", "LOW", "MEDIUM", "HIGH"];
+          const curLevel = lvls.includes(String(body?.level || "").toUpperCase())
+            ? String(body.level).toUpperCase()
+            : lvls[0];
+          const curStatus = await getChatProfile();
+          return {
+            ...curStatus,
+            provider: adapter.id,
+            provider_label: adapter.label,
+            base_url: resolvedBase,
+            models,
+            model: curModel,
+            level: curLevel,
+            checked: true,
+          };
+        }
+        if (action === "save") {
+          const active = vault.getActiveSecret();
+          const rawKey = String(body?.key || "").trim() || active?.apiKey || "";
+          const storageMode = body?.storage_mode === "encrypted" ? "encrypted" : "session";
+          const idleMin = body?.idle_lock_min;
+          if (!rawKey) {
+            if (body?.model || body?.level || idleMin !== undefined) {
+              await vault.updatePreferences({
+                model: body?.model || undefined,
+                level: body?.level || undefined,
+                idleLockMin: idleMin,
+              });
+              if (body?.level) await updateSettings(targetDb, { ai_thinking_level: String(body.level).toUpperCase() });
+              return await getChatProfile();
+            }
+            throw httpError(400, "Enter your API key before saving.");
+          }
+          const { provider: resolvedProv, baseUrl: resolvedBase } = detectProviderFromKey(
+            rawKey,
+            body?.provider || active?.provider || "auto",
+            body?.base_url || active?.baseUrl || ""
+          );
+          const adapter = getAIProvider(resolvedProv, { baseUrl: resolvedBase, fetchImpl });
+          let modelsMap =
+            body?.models && typeof body.models === "object" && Object.keys(body.models).length
+              ? body.models
+              : active && active.provider === adapter.id && Object.keys(active.models || {}).length
+                ? active.models
+                : getFallbackModelsForProvider(adapter.id);
+          const modelNames = Object.keys(modelsMap);
+          const reqModel = String(body?.model || "").trim();
+          const finalModel = reqModel || modelNames[0] || "";
+          if (reqModel && !modelsMap[reqModel]) {
+            modelsMap = { [reqModel]: ["OFF", "LOW", "MEDIUM", "HIGH"], ...modelsMap };
+          }
+          const lvls = modelsMap[finalModel] || ["OFF", "LOW", "MEDIUM", "HIGH"];
+          const reqLevel = String(body?.level || settings.ai_thinking_level || "LOW").toUpperCase();
+          const finalLevel = lvls.includes(reqLevel) ? reqLevel : lvls[0];
+
+          if (storageMode === "encrypted") {
+            await vault.saveEncryptedProfile({
+              apiKey: rawKey,
+              provider: adapter.id,
+              providerLabel: adapter.label,
+              baseUrl: resolvedBase,
+              model: finalModel,
+              level: finalLevel,
+              models: modelsMap,
+              password: String(body?.password || ""),
+              idleLockMin: idleMin,
+            });
+          } else {
+            await vault.saveSessionProfile({
+              apiKey: rawKey,
+              provider: adapter.id,
+              providerLabel: adapter.label,
+              baseUrl: resolvedBase,
+              model: finalModel,
+              level: finalLevel,
+              models: modelsMap,
+              idleLockMin: idleMin,
+            });
+          }
+          await updateSettings(targetDb, { ai_thinking_level: finalLevel });
+          return await getChatProfile();
+        }
+        return await getChatProfile();
+      } catch (err) {
+        const active = vault.getActiveSecret();
+        throw mapDomainError(new Error(redactSecrets(err?.message || err, active?.apiKey || "")));
+      }
+    }
     if (pathname === "/api/ai/chat" && method === "POST") {
-      return {
-        ai_used: false,
-        ai_unavailable: true,
-        needs_api_key: true,
-        reply: "AI BYOK integration is scheduled for Stage 5. All local calendar, task, exam, and grade features work fully offline.",
-        proposal: null,
-      };
+      try {
+        return await runAiChat(targetDb, vault, {
+          message: body?.message || "",
+          history: Array.isArray(body?.history) ? body.history : [],
+          persona: body?.persona || "",
+          attachedMaterials: body?.attached_materials || null,
+          semesterId: sid,
+          fetchImpl,
+          signal: opts.signal || null,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/ai/chat/upload" && method === "POST") {
+      try {
+        if (typeof FormData === "undefined" || !(body instanceof FormData)) {
+          throw httpError(400, "Expected multipart FormData.");
+        }
+        const file = body.get("file");
+        const fileBytes = file ? await readBlobBytes(file) : null;
+        let history = [];
+        try {
+          history = JSON.parse(String(body.get("history_json") || "[]"));
+        } catch {
+          history = [];
+        }
+        let attachedMaterials = null;
+        try {
+          const rawM = body.get("attached_materials_json");
+          if (rawM) attachedMaterials = JSON.parse(String(rawM));
+        } catch {
+          attachedMaterials = null;
+        }
+        return await runAiChat(targetDb, vault, {
+          message: String(body.get("message") || ""),
+          history,
+          persona: String(body.get("persona") || ""),
+          attachedMaterials,
+          fileBytes,
+          mimeType: file?.type || "application/octet-stream",
+          filename: file?.name || "attachment",
+          semesterId: sid,
+          fetchImpl,
+          signal: opts.signal || null,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/ai/parse-text" && method === "POST") {
+      try {
+        return await parseScheduleInput(targetDb, vault, {
+          text: body?.text || "",
+          sourceType: body?.source_type || "text",
+          semesterId: sid,
+          fetchImpl,
+          signal: opts.signal || null,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/ai/parse-file" && method === "POST") {
+      try {
+        if (typeof FormData === "undefined" || !(body instanceof FormData)) {
+          throw httpError(400, "Expected multipart FormData.");
+        }
+        const file = body.get("file");
+        if (!file) throw httpError(400, "No file provided.");
+        const fileBytes = await readBlobBytes(file);
+        return await parseScheduleInput(targetDb, vault, {
+          text: String(body.get("note") || ""),
+          fileBytes,
+          mimeType: file.type || "application/octet-stream",
+          filename: file.name || "attachment",
+          sourceType: "upload",
+          semesterId: sid,
+          fetchImpl,
+          signal: opts.signal || null,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
+    }
+    if (pathname === "/api/ai/transcribe" && method === "POST") {
+      try {
+        if (typeof FormData === "undefined" || !(body instanceof FormData)) {
+          throw httpError(400, "Expected multipart FormData.");
+        }
+        const file = body.get("file");
+        if (!file) throw httpError(400, "No audio file provided.");
+        const fileBytes = await readBlobBytes(file);
+        return await transcribeAudioInput(targetDb, vault, {
+          fileBytes,
+          mimeType: file.type || "audio/webm",
+          langHint: String(body.get("lang") || settings.ui_lang || "ru"),
+          fetchImpl,
+          signal: opts.signal || null,
+        });
+      } catch (err) {
+        throw mapDomainError(err);
+      }
     }
     if ((m = /^\/api\/digest\/([^/]+)$/.exec(pathname)) && method === "GET") {
       return await buildTomorrowDigest(targetDb, decodeURIComponent(m[1]), sid);
@@ -1013,6 +1286,7 @@ export function createLocalApi(targetDb = defaultDb) {
       }
     }
     if (pathname === "/api/backup/wipe" && method === "POST") {
+      await vault.deleteKey();
       const stores = BACKUP_TABLES.map((t) => targetDb[t]).concat([targetDb.idempotency_keys]);
       await targetDb.transaction("rw", stores, async () => {
         for (const tbl of BACKUP_TABLES) await targetDb[tbl].clear();
@@ -1031,7 +1305,7 @@ export function createLocalApi(targetDb = defaultDb) {
     return res.blob;
   }
 
-  return { request, fetchMaterialBlob, db: targetDb };
+  return { request, fetchMaterialBlob, db: targetDb, keyVault: vault };
 }
 
 export const localApi = createLocalApi(defaultDb);

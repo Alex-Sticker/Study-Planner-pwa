@@ -67,3 +67,19 @@
 - **Проблеми:**
   - Під час першого прогону тестів Етапу 4 виправлено 3 дрібні речі (jsdom/Node realm порівняння `Uint8Array`, відсутність `Blob.arrayBuffer()` у старому jsdom → додано `readBlobBytes`, і ім'я експорту `I18N_EN`). Усі 27 тестів зелені.
 - **Наступний крок:** Етап 5 — перевірити актуальні офіційні доки CORS/ToS для Google Gemini, OpenAI, DeepSeek та Custom OpenAI-compatible; реалізувати `AIProvider`, режим `Session Only` (RAM за замовчуванням) + опційний `Encrypted Local Storage` (Web Crypto AES-256-GCM + PBKDF2-SHA256 + сіль/IV + автоблокування при бездіяльності, пароль не зберігається), модалку згоди перед першим запитом, валідацію/прев'ю/Undo змін від ШІ, офлайн-фолбеки та тести (включаючи невірний ключ і відсутність мережі).
+
+
+## 2026-12-29 · AntiGravity · Етап 5 (BYOK AI, Web Crypto Key Vault, згода та валідація пропозицій)
+- **Файли:** `pwa/src/security/keyVault.js`, `pwa/src/ai/{providers,budgetGuard,proposals,chatEngine}.js`, `pwa/src/localApi.js`, `pwa/index.html`, `pwa/src/styles/pwa.css`, `pwa/src/ui/{app,i18nEn}.js`, `pwa/tests/unit/stage5-byok-ai-security.test.js`, `.agent/{PARITY,PROGRESS,HANDOFF}.md`.
+- **Рішення:**
+  - `keyVault.js`: за замовчуванням `Session Only` (ключ лише в неекспортованому замиканні RAM, очищення на `pagehide`/`lock`), опційно `Encrypted Local Storage` (Web Crypto AES-256-GCM + PBKDF2-SHA256 310 000 ітерацій + унікальні сіль/IV, пароль і похідний ключ ніде не зберігаються, автоблокування при бездіяльності, скидання при втраті пароля, попередження про XSS/компрометацію пристрою).
+  - `providers.js`: єдиний `AIProvider` (`Google Gemini` через заголовок `x-goog-api-key` без `?key=` у URL, `Anthropic` з офіційним `anthropic-dangerous-direct-browser-access: true`, `OpenAI` із застереженням про клієнтські ключі, `DeepSeek` чесно позначено `cors_restricted`, `Custom OpenAI-compatible` із SSRF-фільтром). Усі авторизовані `fetch()` виконуються з `cache: "no-store"`, `credentials: "omit"`, `referrerPolicy: "no-referrer"` і строгим редагуванням ключів у помилках (`redactSecrets`).
+  - `budgetGuard.js` + `chatEngine.js` + `proposals.js`: ціни 1:1 із `ai_guard.py`, явне вікно згоди до першого зовнішнього запиту (`ai_consent_v1`, 0 запитів до підтвердження), мінімальний контекст без `vault_keys`/PDF, opt-in історія чату (вимкнена за замовчуванням + скрабінг ключів), валідація дій/дат/`event_id`, перевірка конфліктів, підтвердження масових/деструктивних змін (`>=3` або `cancel`/конфлікти), атомарний 1-click Undo через `change_history`, чесний офлайн-режим без блокування планувальника.
+- **Перевірки та результати:**
+  - `npm.cmd test` → `Test Files 5 passed (5), Tests 34 passed (34)` (`stage2` 5, `stage3` 7, `stage4` 5, `stage5` 7, `python-vs-js` 10).
+  - `npm.cmd run build` → `dist/` зібрано за `6.45s` (exit 0; `index-CjrjOhde.js 869.26 kB`, `pdfExtractWorker-B_vYPmXP.js 333.91 kB`, `pdf.worker.min-yatZIOMy.mjs 1375.84 kB`).
+  - Скан `pwa/dist/`: `maps: []`, `google_key: 0`, `anthropic_key: 0`, `openai_key: 0`, `telegram_org: 0`, `tg_webapp: 0`, `manifest: true`; єдине входження `telegram` — рядок `"telegram_bot_token"` у denylist `FORBIDDEN_SECRET_KEYS`.
+  - `git remote -v` порожній, `reference/` не змінювався.
+- **Проблеми:**
+  - У першому прогоні Етапу 5 прибрано 4-рядковий дубль імпорту у `localApi.js` і виправлено захардкоджений ID події (`2` → фактичний `td2Id`) у `stage5-byok-ai-security.test.js` (оскільки `commute_to`/`commute_home` створюються автоматично). Усі 34/34 тестів зелені.
+- **Наступний крок:** Етап 6 — `pwa/public/sw.js` (повне кешування оболонки, network-only для AI, безпечне оновлення `#pwa-update-banner` без втрати IndexedDB), 7-кроковий перший запуск (`onboarding`), експорт календаря `.ics` (`VALARM`) + таблиця реальних можливостей сповіщень по платформах, встановлення Playwright і E2E-тести для 18 обов'язкових сценаріїв (чесно відокремлюючи емуляцію від фізичного iPhone).

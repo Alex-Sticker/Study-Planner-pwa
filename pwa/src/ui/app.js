@@ -291,6 +291,52 @@ export function bootApp() {
       backupPreviewTitle: "Предпросмотр восстановления копии",
       backupPreviewSummary: (v, total) => `Копия v${v} · Всего записей: ${total}. Текущие локальные данные будут заменены.`,
       backupConfirmRestoreBtn: "Заменить и восстановить",
+      provCorsGoogle: "Ключ передаётся только в заголовке x-goog-api-key (не в URL). Ограничьте ключ по HTTP referrer и API в Google AI Studio.",
+      provCorsAnthropic: "Официально поддерживает прямые BYOK-запросы из браузера через заголовок anthropic-dangerous-direct-browser-access.",
+      provCorsOpenai: "Прямые запросы используют ваш личный ключ; OpenAI предупреждает о рисках хранения ключа в браузере — предпочтительнее режим «Только сессия».",
+      provCorsDeepseek: "Ограничено CORS: API DeepSeek может блокировать прямые запросы из браузера. Используйте OpenAI-совместимый шлюз с CORS (напр. OpenRouter или локальную Ollama) через «Другой».",
+      provCorsCustom: "Используйте HTTPS (или http://localhost для локальной Ollama) с включённым CORS. Не вставляйте ключи в URL.",
+      profileStorageModeLbl: "Режим хранения ключа",
+      profileModeSession: "Только текущая сессия (RAM, по умолчанию)",
+      profileModeEncrypted: "Зашифрованное локальное хранение (AES-256-GCM)",
+      profileVaultPassLbl: "Пароль защиты ключа (мин. 6 символов)",
+      profileVaultPassPh: "Придумайте пароль для расшифровки при запуске",
+      profileIdleLockLbl: "Автоблокировка при бездействии",
+      profileSecurityWarn: "Локальное шифрование защищает данные в IndexedDB от простого чтения, но НЕ защищает от вредоносного JavaScript (XSS) или компрометации устройства. Пароль нигде не сохраняется.",
+      profileUnlockTitle: "Зашифрованный ключ заблокирован",
+      profileUnlockPassPh: "Введите пароль хранилища",
+      profileUnlockBtn: "Разблокировать",
+      profileResetVaultBtn: "Забыли пароль? Сбросить",
+      profileResetVaultConfirm: "Удалить зашифрованный ключ, чтобы добавить новый?",
+      profileLockBtn: "Заблокировать",
+      profileLockedPill: (p) => `Зашифрован и заблокирован · ${p}`,
+      profileSessionPill: (p) => `Только сессия (RAM) · ${p}`,
+      profileEncryptedPill: (p) => `Зашифрован · Открыт · ${p}`,
+      profileAiEnabledLbl: "ИИ-ассистент включён",
+      profileHistoryOptInLbl: "Сохранять историю ИИ-чата локально",
+      profileClearChatBtn: "Очистить историю чата",
+      profileCostNote: "Запросы используют вашу личную квоту и могут быть платными у провайдера. Владелец приложения не получает ключи и не оплачивает запросы.",
+      profileConsentRevokeBtn: "Сбросить согласие ИИ",
+      profileConsentRevokedToast: "Согласие на отправку данных ИИ сброшено",
+      profileVaultUnlockedToast: "Зашифрованный ключ разблокирован",
+      profileVaultLockedToast: "Ключ заблокирован в памяти",
+      profilePassTooShort: "Пароль должен содержать минимум 6 символов.",
+      chatConnectUnlockBtn: "Разблокировать ключ",
+      aiConsentTitle: "Подтвердите внешний запрос ИИ",
+      aiConsentLead: "Перед первой отправкой данных этому провайдеру проверьте, что покинет ваше устройство:",
+      aiConsentProviderLbl: "Провайдер и хост",
+      aiConsentDataLbl: "Передаваемые данные (минимум)",
+      aiConsentDataDesc: "Окно расписания, открытые задачи, экзамены, сводка оценок, текст сообщения и только явно прикреплённые файлы. API-ключи и вся база никогда не отправляются.",
+      aiConsentPurposeLbl: "Цель",
+      aiConsentPurposeDesc: "Ответы на учебные вопросы и подготовка предложений по изменению расписания для вашего подтверждения.",
+      aiConsentCostLbl: "Оплата и квоты",
+      aiConsentCostDesc: "Запросы расходуют квоту вашего личного API-ключа и могут быть платными у провайдера.",
+      aiConsentAllowBtn: "Разрешить и отправить",
+      aiConsentCancelBtn: "Отмена",
+      proposalConflictBadge: (n) => `Конфликты: ${n}`,
+      proposalExtraConfirm: (total, cancels, conflicts) => `Подтвердить применение ${total} изм.? (Отмен: ${cancels}, конфликтов: ${conflicts}). После этого доступен откат.`,
+      proposalUndoBtn: "Отменить",
+      proposalUndoneToast: "Изменения предложения отменены",
       clearHistoryBtn: "Очистить историю",
       clearHistoryTitle: "Очистить историю изменений",
       clearHistoryDesc: "Будет очищен только журнал истории изменений (кнопки отмены ↺). Расписание, задачи, оценки, экзамены, файлы и настройки останутся нетронутыми.",
@@ -591,6 +637,52 @@ export function bootApp() {
       backupPreviewTitle: "Попередній перегляд відновлення копії",
       backupPreviewSummary: (v, total) => `Копія v${v} · Усього записів: ${total}. Поточні локальні дані буде замінено.`,
       backupConfirmRestoreBtn: "Замінити та відновити",
+      provCorsGoogle: "Ключ передається лише в заголовку x-goog-api-key (не в URL). Обмежте ключ за HTTP referrer та API у Google AI Studio.",
+      provCorsAnthropic: "Офіційно підтримує прямі BYOK-запити з браузера через заголовок anthropic-dangerous-direct-browser-access.",
+      provCorsOpenai: "Прямі запити використовують ваш особистий ключ; OpenAI попереджає про ризики зберігання ключа в браузері — краще режим «Лише сесія».",
+      provCorsDeepseek: "Обмежено CORS: API DeepSeek може блокувати прямі запити з браузера. Використовуйте OpenAI-сумісний шлюз із CORS (напр. OpenRouter або локальну Ollama) через «Інший».",
+      provCorsCustom: "Використовуйте HTTPS (або http://localhost для локальної Ollama) з увімкненим CORS. Не додавайте ключі в URL.",
+      profileStorageModeLbl: "Режим зберігання ключа",
+      profileModeSession: "Лише поточна сесія (RAM, за замовчуванням)",
+      profileModeEncrypted: "Зашифроване локальне зберігання (AES-256-GCM)",
+      profileVaultPassLbl: "Пароль захисту ключа (мін. 6 символів)",
+      profileVaultPassPh: "Придумайте пароль для розшифрування при запуску",
+      profileIdleLockLbl: "Автоблокування при бездіяльності",
+      profileSecurityWarn: "Локальне шифрування захищає дані в IndexedDB від простого читання, але НЕ захищає від шкідливого JavaScript (XSS) або компрометації пристрою. Пароль ніде не зберігається.",
+      profileUnlockTitle: "Зашифрований ключ заблоковано",
+      profileUnlockPassPh: "Введіть пароль сховища",
+      profileUnlockBtn: "Розблокувати",
+      profileResetVaultBtn: "Забули пароль? Скинути",
+      profileResetVaultConfirm: "Видалити зашифрований ключ, щоб додати новий?",
+      profileLockBtn: "Заблокувати",
+      profileLockedPill: (p) => `Зашифрований і заблокований · ${p}`,
+      profileSessionPill: (p) => `Лише сесія (RAM) · ${p}`,
+      profileEncryptedPill: (p) => `Зашифрований · Відкритий · ${p}`,
+      profileAiEnabledLbl: "ШІ-асистент увімкнено",
+      profileHistoryOptInLbl: "Зберігати історію ШІ-чату локально",
+      profileClearChatBtn: "Очистити історію чату",
+      profileCostNote: "Запити використовують вашу особисту квоту та можуть бути платними у провайдера. Власник застосунку не отримує ключі й не оплачує запити.",
+      profileConsentRevokeBtn: "Скинути згоду ШІ",
+      profileConsentRevokedToast: "Згоду на надсилання даних ШІ скинуто",
+      profileVaultUnlockedToast: "Зашифрований ключ розблоковано",
+      profileVaultLockedToast: "Ключ заблоковано в пам'яті",
+      profilePassTooShort: "Пароль має містити щонайменше 6 символів.",
+      chatConnectUnlockBtn: "Розблокувати ключ",
+      aiConsentTitle: "Підтвердьте зовнішній запит ШІ",
+      aiConsentLead: "Перед першим надсиланням даних цьому провайдеру перевірте, що покине ваш пристрій:",
+      aiConsentProviderLbl: "Провайдер і хост",
+      aiConsentDataLbl: "Дані, що передаються (мінімум)",
+      aiConsentDataDesc: "Вікно розкладу, відкриті завдання, іспити, зведення оцінок, текст повідомлення та лише явно прикріплені файли. API-ключі й уся база ніколи не надсилаються.",
+      aiConsentPurposeLbl: "Мета",
+      aiConsentPurposeDesc: "Відповіді на навчальні запитання та підготовка пропозицій щодо зміни розкладу для вашого підтвердження.",
+      aiConsentCostLbl: "Оплата та квоти",
+      aiConsentCostDesc: "Запити витрачають квоту вашого особистого API-ключа та можуть бути платними у провайдера.",
+      aiConsentAllowBtn: "Дозволити та надіслати",
+      aiConsentCancelBtn: "Скасувати",
+      proposalConflictBadge: (n) => `Конфлікти: ${n}`,
+      proposalExtraConfirm: (total, cancels, conflicts) => `Підтвердити застосування ${total} змін? (Скасувань: ${cancels}, конфліктів: ${conflicts}). Після цього доступне скасування.`,
+      proposalUndoBtn: "Скасувати",
+      proposalUndoneToast: "Зміни пропозиції скасовано",
       clearHistoryBtn: "Очистити історію",
       clearHistoryTitle: "Очистити історію змін",
       clearHistoryDesc: "Буде очищено лише журнал історії змін (кнопки скасування ↺). Розклад, завдання, оцінки, іспити, файли та налаштування залишаться без змін.",
@@ -891,6 +983,52 @@ export function bootApp() {
       backupPreviewTitle: "Aperçu de la restauration",
       backupPreviewSummary: (v, total) => `Sauvegarde v${v} · Total d'enregistrements : ${total}. Les données locales actuelles seront remplacées.`,
       backupConfirmRestoreBtn: "Remplacer et restaurer",
+      provCorsGoogle: "La clé est envoyée via l'en-tête x-goog-api-key (jamais dans l'URL). Restreignez votre clé par référent HTTP et API dans Google AI Studio.",
+      provCorsAnthropic: "Prend officiellement en charge le BYOK direct navigateur via l'en-tête anthropic-dangerous-direct-browser-access.",
+      provCorsOpenai: "Les appels directs utilisent votre clé personnelle ; OpenAI déconseille d'exposer une clé côté client — préférez « Session uniquement ».",
+      provCorsDeepseek: "Restreint par CORS : l'API DeepSeek peut bloquer les requêtes directes du navigateur. Utilisez une passerelle compatible OpenAI avec CORS (ex. OpenRouter ou Ollama local) via « Autre ».",
+      provCorsCustom: "Utilisez HTTPS (ou http://localhost pour Ollama local) avec CORS activé. N'incluez jamais de clé dans l'URL.",
+      profileStorageModeLbl: "Mode de stockage de la clé",
+      profileModeSession: "Session uniquement (RAM, par défaut)",
+      profileModeEncrypted: "Stockage local chiffré (AES-256-GCM)",
+      profileVaultPassLbl: "Mot de passe du coffre (min. 6 caractères)",
+      profileVaultPassPh: "Créez un mot de passe requis au redémarrage",
+      profileIdleLockLbl: "Verrouillage automatique",
+      profileSecurityWarn: "Le chiffrement local protège les données dans IndexedDB, mais NE protège PAS contre un JavaScript malveillant (XSS) ni un appareil compromis. Le mot de passe n'est jamais enregistré.",
+      profileUnlockTitle: "Clé chiffrée verrouillée",
+      profileUnlockPassPh: "Entrez le mot de passe du coffre",
+      profileUnlockBtn: "Déverrouiller",
+      profileResetVaultBtn: "Mot de passe oublié ? Réinitialiser",
+      profileResetVaultConfirm: "Supprimer la clé chiffrée pour en ajouter une nouvelle ?",
+      profileLockBtn: "Verrouiller",
+      profileLockedPill: (p) => `Clé chiffrée verrouillée · ${p}`,
+      profileSessionPill: (p) => `Session uniquement (RAM) · ${p}`,
+      profileEncryptedPill: (p) => `Chiffrée · Déverrouillée · ${p}`,
+      profileAiEnabledLbl: "Assistant IA activé",
+      profileHistoryOptInLbl: "Enregistrer l'historique du chat IA localement",
+      profileClearChatBtn: "Effacer l'historique du chat",
+      profileCostNote: "Les requêtes utilisent votre quota API personnel et peuvent être facturées par votre fournisseur. Le propriétaire de l'app ne reçoit jamais les clés.",
+      profileConsentRevokeBtn: "Révoquer le consentement IA",
+      profileConsentRevokedToast: "Consentement de partage IA réinitialisé",
+      profileVaultUnlockedToast: "Clé chiffrée déverrouillée",
+      profileVaultLockedToast: "Clé verrouillée en mémoire",
+      profilePassTooShort: "Le mot de passe doit contenir au moins 6 caractères.",
+      chatConnectUnlockBtn: "Déverrouiller la clé",
+      aiConsentTitle: "Confirmer la requête IA externe",
+      aiConsentLead: "Avant le premier envoi vers ce fournisseur, vérifiez ce qui quitte votre appareil :",
+      aiConsentProviderLbl: "Fournisseur et hôte",
+      aiConsentDataLbl: "Données envoyées (minimales)",
+      aiConsentDataDesc: "Fenêtre d'emploi du temps, tâches ouvertes, examens, résumé des notes, votre message et uniquement les fichiers joints explicitement. Jamais les clés API ni toute la base.",
+      aiConsentPurposeLbl: "Objectif",
+      aiConsentPurposeDesc: "Répondre aux questions d'étude et proposer des modifications d'emploi du temps soumises à validation.",
+      aiConsentCostLbl: "Facturation",
+      aiConsentCostDesc: "Les requêtes consomment le quota de votre clé API personnelle et peuvent être payantes.",
+      aiConsentAllowBtn: "Autoriser et envoyer",
+      aiConsentCancelBtn: "Annuler",
+      proposalConflictBadge: (n) => `${n} conflit(s)`,
+      proposalExtraConfirm: (total, cancels, conflicts) => `Confirmer l'application de ${total} modification(s) ? (Annulations : ${cancels}, conflits : ${conflicts}). Annulation possible ensuite.`,
+      proposalUndoBtn: "Annuler",
+      proposalUndoneToast: "Modifications de la proposition annulées",
       clearHistoryBtn: "Vider l'historique",
       clearHistoryTitle: "Vider l'historique des modifications",
       clearHistoryDesc: "Seul le journal de l'historique (boutons d'annulation ↺) sera vidé. Votre emploi du temps, tâches, notes, examens, PDF et paramètres resteront intacts.",
@@ -1146,8 +1284,12 @@ export function bootApp() {
     draggingEvent: null,
     draggingNode: null,
     selectedMoveEvent: null,
+    chatHistoryEnabled: (() => {
+      try { return localStorage.getItem("sp_ai_chat_optin") === "1"; } catch { return false; }
+    })(),
     chatMessages: (() => {
       try {
+        if (localStorage.getItem("sp_ai_chat_optin") !== "1") return [];
         const raw = JSON.parse(localStorage.getItem("sp_ai_chat") || "[]");
         return Array.isArray(raw) ? raw.slice(-30) : [];
       } catch { return []; }
@@ -2048,11 +2190,19 @@ export function bootApp() {
     if (keyBanner) keyBanner.classList.toggle("hidden", hasKey);
     const setPill = document.getElementById("settings-ai-status-pill");
     if (setPill) {
-      setPill.textContent = hasKey
-        ? `${aiStatus.provider_label || aiStatus.provider || "AI"} · ${aiStatus.model || ""}`.trim()
-        : tr("chatSettingsNoKeyPill");
-      setPill.className = `badge ${hasKey ? "ok" : "warn"}`;
+      if (aiStatus.needs_unlock) {
+        setPill.textContent = tr("profileLockedPill")(aiStatus.provider_label || aiStatus.provider || "AI");
+        setPill.className = "badge warn";
+      } else if (hasKey) {
+        setPill.textContent = `${aiStatus.provider_label || aiStatus.provider || "AI"} · ${aiStatus.model || ""}`.trim();
+        setPill.className = `badge ${aiStatus.offline ? "warn" : "ok"}`;
+      } else {
+        setPill.textContent = tr("chatSettingsNoKeyPill");
+        setPill.className = "badge warn";
+      }
     }
+    const setUnlockBtn = document.getElementById("btn-settings-ai-unlock");
+    if (setUnlockBtn) setUnlockBtn.classList.toggle("hidden", !aiStatus.needs_unlock);
     if (pill && !pill.dataset.preview) {
       const petId = getActivePetId();
       pill.dataset.pet = petId;
@@ -6232,14 +6382,25 @@ export function bootApp() {
       const moreCh = chList.length > 6 ? `<div class="tiny muted">${esc(tr("chatMoreChanges")(chList.length - 5))}</div>` : "";
       card.innerHTML = `
         <b>${esc(p.summary)}</b>
-        ${shownCh.map((c) => `<div class="tiny muted">• ${esc(c.action)}: ${esc(c.title)} (${esc(c.old_start || "—")} → ${esc(c.new_start || tr("cancelled"))})</div>`).join("")}${moreCh}
+        ${shownCh.map((c) => {
+          const cfBadge = Array.isArray(c.conflicts) && c.conflicts.length
+            ? `<span class="proposal-conflict-tag">${esc(tr("proposalConflictBadge")(c.conflicts.length))}</span>`
+            : "";
+          return `<div class="tiny muted">• ${esc(c.action)}: ${esc(c.title)} (${esc(c.old_start || "—")} → ${esc(c.new_start || tr("cancelled"))})${cfBadge}</div>`;
+        }).join("")}${moreCh}
         <div class="btn-row">
           <button class="btn btn-sm btn-primary" data-apply>${tr("applyBtn")}</button>
           <button class="btn btn-sm btn-ghost" data-reject>${tr("rejectBtn")}</button>
         </div>
       `;
       card.querySelector("[data-apply]").addEventListener("click", async () => {
-        await api(`/api/proposals/${p.id}/apply`, { method: "POST" });
+        if (p.requires_extra_confirm) {
+          const msg = tr("proposalExtraConfirm")(chList.length, p.destructive_count || 0, p.conflict_count || 0);
+          if (!confirm(msg)) return;
+        }
+        const res = await api(`/api/proposals/${p.id}/apply`, { method: "POST" });
+        if (res.change_group_id) state.lastChangeGroupId = res.change_group_id;
+        showToast(tr("chatApplied"));
         await refreshAll();
       });
       card.querySelector("[data-reject]").addEventListener("click", async () => {
@@ -6312,11 +6473,19 @@ export function bootApp() {
       const setPill = document.getElementById("settings-ai-status-pill");
       if (setPill) {
         const hasKey = Boolean(sData.chat.available);
-        setPill.textContent = hasKey
-          ? `${sData.chat.provider_label || sData.chat.provider || "AI"} · ${sData.chat.model || ""}`.trim()
-          : tr("chatSettingsNoKeyPill");
-        setPill.className = `badge ${hasKey ? "ok" : "warn"}`;
+        if (sData.chat.locked) {
+          setPill.textContent = tr("profileLockedPill")(sData.chat.provider_label || sData.chat.provider || "AI");
+          setPill.className = "badge warn";
+        } else if (hasKey) {
+          setPill.textContent = `${sData.chat.provider_label || sData.chat.provider || "AI"} · ${sData.chat.model || ""}`.trim();
+          setPill.className = `badge ${sData.chat.ai_user_enabled === false ? "warn" : "ok"}`;
+        } else {
+          setPill.textContent = tr("chatSettingsNoKeyPill");
+          setPill.className = "badge warn";
+        }
       }
+      const setUnlockBtn = document.getElementById("btn-settings-ai-unlock");
+      if (setUnlockBtn) setUnlockBtn.classList.toggle("hidden", !sData.chat.locked);
     }
     const hl = document.getElementById("history-list");
     const histItems = hData.history || [];
@@ -6464,14 +6633,47 @@ const byId = id => document.getElementById(id);
     levelBox=byId("profile-level"), notice=byId("profile-note"),
     providerBox=byId("profile-provider"), baseUrlWrap=byId("profile-baseurl-wrap"),
     baseUrlBox=byId("profile-baseurl"), customModelWrap=byId("profile-custom-model-wrap"),
-    customModelBox=byId("profile-custom-model");
+    customModelBox=byId("profile-custom-model"),
+    corsNoteEl=byId("profile-cors-note"),
+    storageModeBox=byId("profile-storage-mode"),
+    vaultPassWrap=byId("profile-vault-password-wrap"),
+    vaultPassBox=byId("profile-vault-password"),
+    idleLockBox=byId("profile-idle-lock"),
+    unlockWrap=byId("profile-unlock-wrap"),
+    unlockPassBox=byId("profile-unlock-password"),
+    unlockBtn=byId("profile-unlock-btn"),
+    resetVaultBtn=byId("profile-reset-vault-btn"),
+    lockBtn=byId("profile-lock-btn"),
+    enabledWrap=byId("profile-enabled-wrap"),
+    enabledChk=byId("profile-ai-enabled"),
+    historyChk=byId("profile-chat-history-toggle"),
+    clearChatDlgBtn=byId("profile-clear-chat-btn"),
+    revokeConsentDlgBtn=byId("profile-revoke-consent-btn");
   let profileData, profileSequence=0;
+  function getProviderCorsInfo(provVal) {
+    if (provVal === "anthropic") return { text: tr("provCorsAnthropic"), warn: false };
+    if (provVal === "openai") return { text: tr("provCorsOpenai"), warn: true };
+    if (provVal === "deepseek") return { text: tr("provCorsDeepseek"), warn: true };
+    if (provVal === "custom") return { text: tr("provCorsCustom"), warn: false };
+    return { text: tr("provCorsGoogle"), warn: false };
+  }
   function syncProviderFields() {
-    const isCustom = providerBox && providerBox.value === "custom";
+    const provVal = providerBox ? providerBox.value : "auto";
+    const isCustom = provVal === "custom";
     if (baseUrlWrap) baseUrlWrap.hidden = !isCustom;
     if (customModelWrap) customModelWrap.hidden = !isCustom;
+    if (corsNoteEl) {
+      const info = getProviderCorsInfo(provVal);
+      corsNoteEl.textContent = info.text;
+      corsNoteEl.classList.toggle("is-warn", Boolean(info.warn));
+    }
+  }
+  function syncStorageModeFields() {
+    const isEnc = storageModeBox && storageModeBox.value === "encrypted";
+    if (vaultPassWrap) vaultPassWrap.hidden = !isEnc;
   }
   if (providerBox) providerBox.onchange = syncProviderFields;
+  if (storageModeBox) storageModeBox.onchange = syncStorageModeFields;
   function levelsFor(select,levels,value) {
     const list = Array.isArray(levels) && levels.length ? levels : ["OFF","LOW","MEDIUM","HIGH"];
     select.replaceChildren(...list.map(l=>new Option(l,l)));
@@ -6486,16 +6688,43 @@ const byId = id => document.getElementById(id);
     profileData=info;
     const modelEntries = Object.keys(info.models || {});
     secret.disabled=false;
-    secret.placeholder=info.personal?"••••••••  ·  Заменить ключ":"Вставьте API-ключ (AIza…, sk-…, sk-ant-…)";
     byId("profile-delete").disabled=!info.personal;
-    byId("profile-summary").textContent=info.personal && info.available
-      ? (`Личный ключ · ${info.provider_label || info.provider || "ИИ"}`)
-      : (info.personal ? "Ключ повреждён — введите заново" : "Ключ не подключён — ИИ отключён");
-    if (!info.demo) {
-      secret.placeholder = info.personal ? tr("profileKeyReplacePh") : tr("profileKeyPh");
-      byId("profile-summary").textContent = info.personal && info.available
-        ? tr("profileSummaryOk")(info.provider_label || info.provider || "AI")
-        : (info.personal ? tr("profileSummaryBroken") : tr("profileSummaryNone"));
+    secret.placeholder = info.personal ? tr("profileKeyReplacePh") : tr("profileKeyPh");
+    if (info.locked) {
+      byId("profile-summary").textContent = tr("profileLockedPill")(info.provider_label || info.provider || "AI");
+    } else if (info.personal && info.available) {
+      const label = info.provider_label || info.provider || "AI";
+      byId("profile-summary").textContent = info.storage_mode === "encrypted"
+        ? tr("profileEncryptedPill")(label)
+        : tr("profileSessionPill")(label);
+    } else if (info.corrupted) {
+      byId("profile-summary").textContent = tr("profileSummaryBroken");
+    } else {
+      byId("profile-summary").textContent = tr("profileSummaryNone");
+    }
+    if (unlockWrap) unlockWrap.classList.toggle("hidden", !info.locked);
+    if (lockBtn) lockBtn.classList.toggle("hidden", !(info.storage_mode === "encrypted" && info.unlocked));
+    if (enabledWrap) enabledWrap.hidden = !info.personal;
+    if (enabledChk) enabledChk.checked = info.ai_user_enabled !== false;
+    if (historyChk) {
+      const histOn = Boolean(info.chat_history_enabled);
+      historyChk.checked = histOn;
+      state.chatHistoryEnabled = histOn;
+      try {
+        if (histOn) localStorage.setItem("sp_ai_chat_optin", "1");
+        else { localStorage.removeItem("sp_ai_chat_optin"); localStorage.removeItem("sp_ai_chat"); }
+      } catch {}
+    }
+    if (storageModeBox) {
+      storageModeBox.value = info.storage_mode === "encrypted" ? "encrypted" : "session";
+      syncStorageModeFields();
+    }
+    if (idleLockBox && info.idle_lock_min) {
+      const val = String(info.idle_lock_min);
+      if (!Array.from(idleLockBox.options).some((o) => o.value === val)) {
+        idleLockBox.add(new Option(`${val} min`, val));
+      }
+      idleLockBox.value = val;
     }
     if (providerBox) {
       providerBox.value = info.provider || "auto";
@@ -6508,6 +6737,9 @@ const byId = id => document.getElementById(id);
       else modelBox.value = modelEntries[0];
       if (customModelBox) customModelBox.value = "";
       levelsFor(levelBox, info.models[modelBox.value], info.level);
+    } else if (info.model) {
+      modelBox.replaceChildren(new Option(info.model, info.model));
+      levelsFor(levelBox, ["OFF","MINIMAL","LOW","MEDIUM","HIGH","XHIGH"], info.level || "LOW");
     } else {
       modelBox.replaceChildren(new Option(tr("profileCheckFirst"), ""));
       levelsFor(levelBox, ["OFF","MINIMAL","LOW","MEDIUM","HIGH","XHIGH"], info.level || "LOW");
@@ -6518,10 +6750,26 @@ const byId = id => document.getElementById(id);
     notice.textContent=levelsFor(levelBox,lvls,levelBox.value)?"":tr("profileLevelAdjusted");
   };
   levelBox.onchange=()=>{if(levelBox.value) notice.textContent="";};
-  function forgetKey(){secret.value="";profileSequence++;}
+  function forgetKey(){
+    secret.value="";
+    if (vaultPassBox) vaultPassBox.value="";
+    if (unlockPassBox) unlockPassBox.value="";
+    profileSequence++;
+  }
   dialog.onclose=forgetKey;
   window.addEventListener("pagehide",forgetKey);
-  async function editProfile(action) {
+  async function syncAiUiAfterProfile(info) {
+    const {status}=await api("/api/ai/status");
+    updateAiPill(status);
+    const chatMeta = byId("chat-meta");
+    if (chatMeta) {
+      chatMeta.textContent = status.has_api_key
+        ? `${status.provider_label || status.provider} · ${status.model} · ${status.thinking_level}`
+        : tr("chatAiOffMeta");
+    }
+    if (state.tab==="settings") syncGeneral(info);
+  }
+  async function editProfile(action, extraPayload = {}) {
     const sequence=++profileSequence;
     const controls=dialog.querySelector("fieldset");
     if (!action) {
@@ -6535,34 +6783,40 @@ const byId = id => document.getElementById(id);
       const pickedModel = (providerBox && providerBox.value === "custom" && customModelBox && customModelBox.value.trim())
         ? customModelBox.value.trim()
         : modelBox.value;
-      const info=await api("/api/chat-profile",action?{method:"POST",json:{
+      const modeVal = storageModeBox ? storageModeBox.value : "session";
+      const idleVal = idleLockBox ? Number(idleLockBox.value || 15) : 15;
+      const payload = action ? {
         action,
-        key:action==="delete"?"":secret.value,
-        model:pickedModel,
-        level:levelBox.value,
-        provider:providerBox ? providerBox.value : "auto",
-        base_url:baseUrlBox ? baseUrlBox.value.trim() : "",
-      }}:{});
+        key: action==="delete" ? "" : secret.value,
+        model: pickedModel,
+        level: levelBox.value,
+        provider: providerBox ? providerBox.value : "auto",
+        base_url: baseUrlBox ? baseUrlBox.value.trim() : "",
+        storage_mode: modeVal,
+        password: vaultPassBox ? vaultPassBox.value : "",
+        idle_lock_min: idleVal,
+        models: profileData?.models || undefined,
+        ...extraPayload,
+      } : null;
+      const info=await api("/api/chat-profile", action ? { method:"POST", json: payload } : {});
       if(sequence!==profileSequence||!dialog.open)return;
       if (action==="check") {
         notice.textContent=tr("profileChecked")(info.provider_label || info.provider, Object.keys(info.models || {}).length);
       } else {
-        notice.textContent = info.available ? "" : tr("profileOffHint");
+        notice.textContent = info.available ? "" : (info.locked ? tr("profileLockedPill")(info.provider_label || info.provider || "AI") : tr("profileOffHint"));
       }
       showProfile(info);
-      if (action==="save" || action==="delete") {
-        secret.value="";
-        dialog.close();
-        const {status}=await api("/api/ai/status");
-        updateAiPill(status);
-        const chatMeta = byId("chat-meta");
-        if (chatMeta) {
-          chatMeta.textContent = status.has_api_key
-            ? `${status.provider_label || status.provider} · ${status.model} · ${status.thinking_level}`
-            : tr("chatAiOffMeta");
+      if (action==="save" || action==="delete" || action==="unlock" || action==="lock" || action==="toggle_enabled") {
+        if (action==="save" || action==="delete") {
+          secret.value="";
+          if (vaultPassBox) vaultPassBox.value="";
+          if (action==="save" || action==="delete") dialog.close();
         }
-        if (state.tab==="settings") syncGeneral(info);
-        showToast(tr("settingsSaved"));
+        if (action==="unlock" && unlockPassBox) unlockPassBox.value="";
+        await syncAiUiAfterProfile(info);
+        if (action==="unlock") showToast(tr("profileVaultUnlockedToast"));
+        else if (action==="lock") showToast(tr("profileVaultLockedToast"));
+        else if (action==="save" || action==="delete") showToast(tr("settingsSaved"));
       }
     } catch (e) {
       if(sequence===profileSequence&&dialog.open)notice.textContent=e.message;
@@ -6583,6 +6837,14 @@ const byId = id => document.getElementById(id);
   });
   byId("profile-test").onclick=()=>editProfile("check");
   byId("profile-save").onclick=()=>{
+    const isEnc = storageModeBox && storageModeBox.value === "encrypted";
+    if (isEnc && (!profileData?.has_stored_vault || secret.value.trim())) {
+      const pw = vaultPassBox ? vaultPassBox.value : "";
+      if (pw.length < 6) {
+        notice.textContent = tr("profilePassTooShort");
+        return;
+      }
+    }
     if (providerBox && providerBox.value === "custom" && customModelBox && customModelBox.value.trim()) {
       editProfile("save");
       return;
@@ -6593,12 +6855,51 @@ const byId = id => document.getElementById(id);
   };
   byId("profile-delete").onclick=()=>{if(confirm(tr("profileConfirmDelete")))editProfile("delete");};
   byId("profile-close").onclick=()=>dialog.close();
+  if (unlockBtn) unlockBtn.onclick=()=>editProfile("unlock", { password: unlockPassBox ? unlockPassBox.value : "" });
+  if (resetVaultBtn) resetVaultBtn.onclick=()=>{ if(confirm(tr("profileResetVaultConfirm"))) editProfile("delete"); };
+  if (lockBtn) lockBtn.onclick=()=>editProfile("lock");
+  if (enabledChk) enabledChk.onchange=()=>editProfile("toggle_enabled", { enabled: enabledChk.checked });
+  if (historyChk) historyChk.onchange=async()=>{
+    const enabled = Boolean(historyChk.checked);
+    state.chatHistoryEnabled = enabled;
+    try {
+      if (enabled) localStorage.setItem("sp_ai_chat_optin", "1");
+      else { localStorage.removeItem("sp_ai_chat_optin"); localStorage.removeItem("sp_ai_chat"); }
+    } catch {}
+    await api("/api/chat-profile", { method:"POST", json:{ action:"toggle_history", enabled } }).catch(()=>{});
+    if (enabled) saveChatHistory();
+  };
+  if (clearChatDlgBtn) clearChatDlgBtn.onclick=()=>{
+    state.chatMessages = [];
+    try { localStorage.removeItem("sp_ai_chat"); } catch {}
+    renderChatThread();
+    showToast(tr("settingsSaved"));
+  };
+  const revokeConsentAction = async () => {
+    await api("/api/ai/consent", { method:"POST", json:{ revoke:true } }).catch(()=>{});
+    showToast(tr("profileConsentRevokedToast"));
+  };
+  if (revokeConsentDlgBtn) revokeConsentDlgBtn.onclick=revokeConsentAction;
+  const setUnlockBtnEl = byId("btn-settings-ai-unlock");
+  if (setUnlockBtnEl) setUnlockBtnEl.onclick=()=>{ dialog.showModal(); editProfile(); };
+  const setRevokeConsentBtn = byId("btn-settings-ai-revoke-consent");
+  if (setRevokeConsentBtn) setRevokeConsentBtn.onclick=revokeConsentAction;
 
+  function scrubChatText(raw) {
+    return String(raw || "")
+      .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted]")
+      .replace(/sk-ant-[A-Za-z0-9_-]{16,}/g, "[redacted]")
+      .replace(/sk-[A-Za-z0-9_-]{16,}/g, "[redacted]");
+  }
   function saveChatHistory() {
+    if (!state.chatHistoryEnabled) {
+      try { localStorage.removeItem("sp_ai_chat"); } catch {}
+      return;
+    }
     try {
       const compact = state.chatMessages.slice(-30).map((m) => ({
         role: m.role,
-        text: m.text || "",
+        text: scrubChatText(m.text || ""),
         meta: m.meta || "",
         persona: m.persona || "",
         attachName: m.attachName || "",
@@ -6607,6 +6908,41 @@ const byId = id => document.getElementById(id);
       }));
       localStorage.setItem("sp_ai_chat", JSON.stringify(compact));
     } catch {}
+  }
+
+  function promptAiConsent(consentInfo, onAllow) {
+    if (!consentInfo) return;
+    const html = `
+      <p class="tiny muted">${esc(tr("aiConsentLead"))}</p>
+      <div class="ai-consent-list">
+        <div class="ai-consent-row"><b>${esc(tr("aiConsentProviderLbl"))}:</b> ${esc(consentInfo.provider_label || consentInfo.provider || "")} (${esc(consentInfo.host || "")})</div>
+        <div class="ai-consent-row"><b>${esc(tr("aiConsentDataLbl"))}:</b> ${esc(tr("aiConsentDataDesc"))}</div>
+        <div class="ai-consent-row"><b>${esc(tr("aiConsentPurposeLbl"))}:</b> ${esc(tr("aiConsentPurposeDesc"))}</div>
+        <div class="ai-consent-row"><b>${esc(tr("aiConsentCostLbl"))}:</b> ${esc(tr("aiConsentCostDesc"))}</div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;gap:8px">
+        <button type="button" class="btn btn-ghost" id="btn-ai-consent-cancel">${esc(tr("aiConsentCancelBtn"))}</button>
+        <button type="button" class="btn btn-primary" id="btn-ai-consent-allow">${esc(tr("aiConsentAllowBtn"))}</button>
+      </div>
+    `;
+    openModal(tr("aiConsentTitle"), html);
+    const cancelBtn = byId("btn-ai-consent-cancel");
+    const allowBtn = byId("btn-ai-consent-allow");
+    if (cancelBtn) cancelBtn.onclick = () => closeModal();
+    if (allowBtn) allowBtn.onclick = async () => {
+      allowBtn.disabled = true;
+      try {
+        await api("/api/ai/consent", {
+          method: "POST",
+          json: { provider_key: consentInfo.provider_key, host: consentInfo.host || "" },
+        });
+        closeModal();
+        if (typeof onAllow === "function") await onAllow();
+      } catch (err) {
+        allowBtn.disabled = false;
+        showToast(err.message);
+      }
+    };
   }
 
   function getPendingVaultSelection() {
@@ -6953,12 +7289,41 @@ const byId = id => document.getElementById(id);
         const chList = p.changes || [];
         const shownCh = chList.length > 6 ? chList.slice(0, 5) : chList;
         const moreCh = chList.length > 6 ? `<div class="chat-proposal-change muted">${esc(tr("chatMoreChanges")(chList.length - 5))}</div>` : "";
-        const changesHtml = shownCh.map((c) =>
-          `<div class="chat-proposal-change">• ${esc(c.action)}: <b>${esc(c.title || "")}</b> (${esc(c.old_start || "—")} → ${esc(c.new_start || tr("cancelled"))}${c.new_room ? `, ${tr("roomPrefix")} ${esc(c.new_room)}` : ""})</div>`
-        ).join("") + moreCh;
+        const changesHtml = shownCh.map((c) => {
+          const cfBadge = Array.isArray(c.conflicts) && c.conflicts.length
+            ? `<span class="proposal-conflict-tag">${esc(tr("proposalConflictBadge")(c.conflicts.length))}</span>`
+            : "";
+          return `<div class="chat-proposal-change">• ${esc(c.action)}: <b>${esc(c.title || "")}</b> (${esc(c.old_start || "—")} → ${esc(c.new_start || tr("cancelled"))}${c.new_room ? `, ${tr("roomPrefix")} ${esc(c.new_room)}` : ""})${cfBadge}</div>`;
+        }).join("") + moreCh;
         box.innerHTML = `<div class="chat-proposal-title">${esc(p.summary || "")}</div>${changesHtml}`;
         if (p.status === "applied") {
-          box.innerHTML += `<div class="chat-proposal-status" style="color:var(--ok);display:flex;align-items:center;gap:5px">${themeIcon("check")} <span>${esc(tr("chatApplied"))}</span></div>`;
+          const stRow = document.createElement("div");
+          stRow.className = "chat-proposal-status";
+          stRow.style.cssText = "color:var(--ok);display:flex;align-items:center;gap:8px;flex-wrap:wrap";
+          stRow.innerHTML = `${themeIcon("check")} <span>${esc(tr("chatApplied"))}</span>`;
+          if (p.change_group_id) {
+            const undoBtn = document.createElement("button");
+            undoBtn.type = "button";
+            undoBtn.className = "chip-btn";
+            undoBtn.textContent = `↺ ${tr("proposalUndoBtn")}`;
+            undoBtn.addEventListener("click", async () => {
+              undoBtn.disabled = true;
+              try {
+                await api(`/api/history/${encodeURIComponent(p.change_group_id)}/undo`, { method: "POST" });
+                state.chatMessages[idx].proposal.status = "pending";
+                state.chatMessages[idx].proposal.change_group_id = null;
+                saveChatHistory();
+                showToast(tr("proposalUndoneToast"));
+                renderChatThread();
+                await refreshAll();
+              } catch (err) {
+                undoBtn.disabled = false;
+                showToast(err.message);
+              }
+            });
+            stRow.appendChild(undoBtn);
+          }
+          box.appendChild(stRow);
         } else if (p.status === "rejected") {
           box.innerHTML += `<div class="chat-proposal-status muted" style="display:flex;align-items:center;gap:5px">${themeIcon("cross")} <span>${esc(tr("chatRejected"))}</span></div>`;
         } else {
@@ -6969,10 +7334,15 @@ const byId = id => document.getElementById(id);
           btnOk.className = "btn btn-sm btn-primary";
           btnOk.innerHTML = `${themeIcon("check")} <span>${esc(tr("applyBtn"))}</span>`;
           btnOk.addEventListener("click", async () => {
+            if (p.requires_extra_confirm) {
+              const msg = tr("proposalExtraConfirm")(chList.length, p.destructive_count || 0, p.conflict_count || 0);
+              if (!confirm(msg)) return;
+            }
             btnOk.disabled = true;
             try {
-              await api(`/api/proposals/${p.proposal_id}/apply`, { method: "POST" });
+              const applyRes = await api(`/api/proposals/${p.proposal_id}/apply`, { method: "POST" });
               state.chatMessages[idx].proposal.status = "applied";
+              state.chatMessages[idx].proposal.change_group_id = applyRes.change_group_id || null;
               saveChatHistory();
               showToast(tr("chatApplied"));
               renderChatThread();
@@ -7006,11 +7376,11 @@ const byId = id => document.getElementById(id);
         }
         bubble.appendChild(box);
       }
-      if (m.needs_api_key) {
+      if (m.needs_api_key || m.needs_unlock) {
         const cfgBtn = document.createElement("button");
         cfgBtn.type = "button";
         cfgBtn.className = "btn btn-sm btn-primary retry";
-        cfgBtn.textContent = tr("chatConnectKeyShort");
+        cfgBtn.textContent = m.needs_unlock ? tr("chatConnectUnlockBtn") : tr("chatConnectKeyShort");
         cfgBtn.onclick = () => { dialog.showModal(); editProfile(); };
         bubble.appendChild(cfgBtn);
       }
@@ -7150,6 +7520,12 @@ const byId = id => document.getElementById(id);
       }
       res=await pollChat(res,job);
       if (active!==job) return;
+      if (res.needs_consent && res.consent_info) {
+        stopWaiting();
+        renderChatThread();
+        promptAiConsent(res.consent_info, () => sendChatMessage(text, fileToSend, { ...job, id: null }));
+        return;
+      }
       const metaParts = [];
       if (res.ai_used && res.usage) metaParts.push(`${res.model} · ${res.thinking_level}${res.downgraded_from ? ` (↓ с ${res.downgraded_from})` : ""} · ~$${res.usage.cost_usd.toFixed(4)}`);
       else if (res.needs_api_key) metaParts.push(tr("chatAiOffNeedKeyMeta"));
@@ -7172,6 +7548,7 @@ const byId = id => document.getElementById(id);
         role: "model",
         retry:retries.has(job.id)?job.id:null,
         needs_api_key: Boolean(res.needs_api_key),
+        needs_unlock: Boolean(res.needs_unlock),
         text: res.reply || res.error || "OK",
         meta,
         persona: res.persona || activePersona,
@@ -7457,6 +7834,10 @@ const byId = id => document.getElementById(id);
           showToast(tr("chatTranscribing"));
           try {
             const res = await api("/api/ai/transcribe", { method: "POST", body: fd });
+            if (res && res.needs_consent && res.consent_info) {
+              promptAiConsent(res.consent_info, () => showToast(tr("chatMicEmpty")));
+              return;
+            }
             const text = String((res && res.text) || "").trim();
             if (text) appendDictatedText(text);
             else showToast(tr("chatMicEmpty"));
@@ -11199,15 +11580,23 @@ const byId = id => document.getElementById(id);
     const txt = document.getElementById("ai-text-input").value.trim();
     if (!txt) return;
     const box = document.getElementById("ai-result-box");
-    box.classList.remove("hidden");
-    box.textContent = "...";
-    try {
-      const res = await api("/api/ai/parse-text", { method: "POST", json: { text: txt, source_type: "text" } });
-      box.textContent = res.ai_used
-        ? `${res.model} · ${res.thinking_level} (~$${res.usage.cost_usd.toFixed(4)})`
-        : (res.error || "Offline parser used.");
-      await loadExamsAndAi();
-    } catch (err) { box.textContent = err.message; }
+    const runParse = async () => {
+      box.classList.remove("hidden");
+      box.textContent = "...";
+      try {
+        const res = await api("/api/ai/parse-text", { method: "POST", json: { text: txt, source_type: "text" } });
+        if (res.needs_consent && res.consent_info) {
+          box.textContent = res.error || "";
+          promptAiConsent(res.consent_info, runParse);
+          return;
+        }
+        box.textContent = res.ai_used
+          ? `${res.model} · ${res.thinking_level} (~$${res.usage.cost_usd.toFixed(4)})`
+          : (res.error || "Offline parser used.");
+        await loadExamsAndAi();
+      } catch (err) { box.textContent = err.message; }
+    };
+    await runParse();
   });
 
   const aiTextInputEl = document.getElementById("ai-text-input");
@@ -11225,13 +11614,21 @@ const byId = id => document.getElementById(id);
           fd.append("file", new File([blob], `paste-${Date.now()}.${ext}`, { type: blob.type }));
           fd.append("note", aiTextInputEl.value.trim());
           const box = document.getElementById("ai-result-box");
-          box.classList.remove("hidden");
-          box.textContent = "...";
-          try {
-            const res = await api("/api/ai/parse-file", { method: "POST", body: fd });
-            box.textContent = res.duplicate ? res.message : (res.ai_used ? `${res.model} · ${res.thinking_level}` : (res.error || res.message || "OK"));
-            await loadExamsAndAi();
-          } catch (err) { box.textContent = err.message; }
+          const runPasteParse = async () => {
+            box.classList.remove("hidden");
+            box.textContent = "...";
+            try {
+              const res = await api("/api/ai/parse-file", { method: "POST", body: fd });
+              if (res.needs_consent && res.consent_info) {
+                box.textContent = res.error || "";
+                promptAiConsent(res.consent_info, runPasteParse);
+                return;
+              }
+              box.textContent = res.duplicate ? res.message : (res.ai_used ? `${res.model} · ${res.thinking_level}` : (res.error || res.message || "OK"));
+              await loadExamsAndAi();
+            } catch (err) { box.textContent = err.message; }
+          };
+          await runPasteParse();
           break;
         }
       }
@@ -11244,13 +11641,21 @@ const byId = id => document.getElementById(id);
     const fd = new FormData();
     fd.append("file", f);
     const box = document.getElementById("ai-result-box");
-    box.classList.remove("hidden");
-    box.textContent = "...";
-    try {
-      const res = await api("/api/ai/parse-file", { method: "POST", body: fd });
-      box.textContent = res.duplicate ? res.message : (res.ai_used ? `${res.model}` : (res.error || res.message || "OK"));
-      await loadExamsAndAi();
-    } catch (err) { box.textContent = err.message; }
+    const runFileParse = async () => {
+      box.classList.remove("hidden");
+      box.textContent = "...";
+      try {
+        const res = await api("/api/ai/parse-file", { method: "POST", body: fd });
+        if (res.needs_consent && res.consent_info) {
+          box.textContent = res.error || "";
+          promptAiConsent(res.consent_info, runFileParse);
+          return;
+        }
+        box.textContent = res.duplicate ? res.message : (res.ai_used ? `${res.model}` : (res.error || res.message || "OK"));
+        await loadExamsAndAi();
+      } catch (err) { box.textContent = err.message; }
+    };
+    await runFileParse();
     e.target.value = "";
   });
 
